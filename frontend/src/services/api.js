@@ -1,6 +1,13 @@
-const CONFIGURED_API_URL = (
-  import.meta.env.VITE_API_URL || 'http://localhost:8000'
-).replace(/\/$/, '')
+const RAW_ENV_API = (import.meta.env.VITE_API_URL || '')
+  .trim()
+  .replace(/\/$/, '')
+
+const IS_BROWSER_LOCALHOST =
+  typeof window !== 'undefined' &&
+  /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname)
+
+const CONFIGURED_API_URL =
+  RAW_ENV_API || (IS_BROWSER_LOCALHOST ? 'http://localhost:8000' : '')
 
 const IS_LOCAL_API = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(
   CONFIGURED_API_URL,
@@ -63,7 +70,13 @@ const responseCache = new Map()
 const inflightRequests = new Map()
 
 export function buildApiUrl(endpoint, params = {}, baseOverride = activeApiUrl) {
-  const url = new URL(`${baseOverride}${endpoint}`)
+  const origin =
+    typeof window !== 'undefined'
+      ? window.location.origin
+      : 'http://localhost:8000'
+  const url = baseOverride
+    ? new URL(`${baseOverride}${endpoint}`)
+    : new URL(endpoint, origin)
   const entries = Object.entries(params)
     .filter(([, value]) => value !== undefined && value !== null && value !== '')
     .sort(([a], [b]) => a.localeCompare(b))

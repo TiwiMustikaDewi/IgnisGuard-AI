@@ -54,7 +54,7 @@ app.add_middleware(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=_get_cors_origins(),
-    allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$",
+    allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$|^https://[a-zA-Z0-9-]+\.(vercel\.app|netlify\.app|hf\.space)$",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
