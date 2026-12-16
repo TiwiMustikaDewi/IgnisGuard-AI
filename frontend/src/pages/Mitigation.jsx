@@ -306,7 +306,8 @@ export default function Mitigation({ embedded = false, hideFilterBar = false }) 
             <>
               <div className="glass-bento min-w-0 p-5">
                 <h3 className="text-[15.5px] font-semibold text-white">
-                  Sebaran <span className="title-accent-ember">Prioritas Mitigasi</span>
+                  Sebaran{' '}
+                  <span className="title-accent-ember ml-1">Prioritas Mitigasi</span>
                 </h3>
                 <p className="mt-0.5 text-xs text-zinc-400">
                   Total <CountUpText value={formatNumber(data.total_features)} /> wilayah cakupan aktif
@@ -545,7 +546,8 @@ export default function Mitigation({ embedded = false, hideFilterBar = false }) 
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <h3 className="text-[17px] font-semibold text-white">
-                Daftar Peringkat <span className="title-accent-ember">Prioritas Wilayah</span>
+                Daftar Peringkat{' '}
+                <span className="title-accent-ember ml-1">Prioritas Wilayah</span>
               </h3>
               <p className="mt-0.5 text-xs text-zinc-400">
                 Maksimal 50 wilayah sesuai filter aktif · Diurutkan dari prioritas tertinggi dan populasi rentan

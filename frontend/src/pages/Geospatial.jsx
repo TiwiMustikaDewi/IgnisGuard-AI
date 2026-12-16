@@ -510,8 +510,12 @@ export default function Geospatial({ embedded = false, hideFilterBar = false }) 
       ) : (
         <RevealSection className="glass-bento p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-[16px] font-semibold tracking-[-0.015em] text-white">
-              10 Kabupaten/Kota <span className="title-accent-ember">Titik Panas Tertinggi</span> ({period})
+            <h3 className="text-[16px] font-semibold tracking-[-0.005em] text-white">
+              10 Kabupaten/Kota{' '}
+              <span className="title-accent-ember mx-1">
+                Titik Panas Tertinggi
+              </span>{' '}
+              ({period})
             </h3>
             <span className="text-xs text-zinc-500">
               Klik baris untuk fokus 3D di peta

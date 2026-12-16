@@ -31,12 +31,12 @@ export default function PageHeader({
           <h2
             className={`${
               eyebrow ? 'mt-1' : ''
-            } text-[20px] font-semibold tracking-[-0.02em] text-white sm:text-[23px]`}
+            } text-[20px] font-semibold tracking-[-0.015em] text-white sm:text-[23px]`}
           >
             {coloredPart ? (
               <>
                 {title}{' '}
-                <span className={accentClass}>{coloredPart}</span>
+                <span className={`${accentClass} ml-0.5`}>{coloredPart}</span>
               </>
             ) : (
               title

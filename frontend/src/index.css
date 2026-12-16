@@ -84,6 +84,10 @@ button:disabled {
    TIPOGRAFI TERKALIBRASI & AKSEN WARNA JUDUL (TANPA HIGHLIGHT BOX)
    ========================================================= */
 
+h1, h2, h3 {
+  word-spacing: 0.05em;
+}
+
 .title-accent-ember {
   background: linear-gradient(120deg, #FB923C 0%, #F97316 48%, #EF4444 100%);
   -webkit-background-clip: text;

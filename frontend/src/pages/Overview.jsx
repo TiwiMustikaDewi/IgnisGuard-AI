@@ -202,9 +202,9 @@ export default function Overview() {
               Intelijen Spasial Karhutla · {scopeLabel}
             </span>
 
-            <h1 className="mt-1.5 text-[24px] font-semibold tracking-[-0.025em] text-white sm:text-[28px] lg:text-[31px] lg:leading-[1.18]">
+            <h1 className="mt-1.5 text-[24px] font-semibold tracking-[-0.02em] text-white sm:text-[28px] lg:text-[31px] lg:leading-[1.18]">
               Rekaman Titik Panas{' '}
-              <span className="title-accent-ember">{periodLabel}</span>
+              <span className="title-accent-ember ml-0.5">{periodLabel}</span>
             </h1>
 
             <p className="mt-1.5 max-w-2xl text-[13.5px] font-normal text-zinc-300/80">
@@ -639,8 +639,9 @@ export default function Overview() {
           {/* SPEKTRUM 7 GUGUS PULAU */}
           <div className="glass-bento flex-1 p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-[15.5px] font-semibold tracking-[-0.015em] text-white">
-                Porsi <span className="title-accent-ember">7 Gugus Pulau</span>
+              <h3 className="text-[15.5px] font-semibold tracking-[-0.01em] text-white">
+                Porsi{' '}
+                <span className="title-accent-ember ml-1">7 Gugus Pulau</span>
               </h3>
               <button
                 type="button"

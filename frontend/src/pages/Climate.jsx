@@ -411,8 +411,9 @@ export default function Climate({ embedded = false, hideFilterBar = false }) {
         <RevealSection className="glass-bento p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="text-[17px] font-semibold tracking-[-0.015em] text-white">
-                Matriks Korelasi <span className="title-accent-ember">Spearman</span>
+              <h3 className="text-[17px] font-semibold tracking-[-0.005em] text-white">
+                Matriks Korelasi{' '}
+                <span className="title-accent-ember ml-1">Spearman</span>
               </h3>
               <p className="mt-0.5 text-[12.5px] text-zinc-400">
                 {correlationScope === 'selected_year' ? `Tahun ${year}` : 'Periode 2018–2025'} ·{' '}

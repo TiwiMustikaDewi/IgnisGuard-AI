@@ -321,7 +321,8 @@ export default function EarlyWarning({ embedded = false, hideFilterBar = false }
             <>
               <div className="glass-bento min-w-0 p-5">
                 <h3 className="text-[15.5px] font-semibold text-white">
-                  Sebaran <span className="title-accent-ember">Kelas Prediksi</span>
+                  Sebaran{' '}
+                  <span className="title-accent-ember ml-1">Kelas Prediksi</span>
                 </h3>
                 <p className="mt-0.5 text-xs text-zinc-400">
                   {formatMonth(activeMonth)} 2025 · <CountUpText value={formatNumber(data.total_districts)} /> wilayah
@@ -435,8 +436,12 @@ export default function EarlyWarning({ embedded = false, hideFilterBar = false }
             <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-500/30 bg-orange-500/12 px-2.5 py-0.5 text-[10.5px] font-medium text-orange-300">
               Evaluasi Nasional · Uji 2025
             </span>
-            <h3 className="mt-1.5 text-[17px] font-semibold tracking-[-0.015em] text-white sm:text-[18px]">
-              Perbandingan <span className="title-accent-ember">Aktual Tinggi vs Prediksi Tinggi</span> Tiap Pulau
+            <h3 className="mt-1.5 text-[17px] font-semibold tracking-[-0.005em] text-white sm:text-[18px]">
+              Perbandingan{' '}
+              <span className="title-accent-ember mx-1">
+                Aktual Tinggi vs Prediksi Tinggi
+              </span>{' '}
+              Tiap Pulau
             </h3>
             <p className="mt-0.5 text-xs text-zinc-400">
               6.228 observasi kabupaten-bulan di 7 gugus pulau utama · Klik kartu pulau untuk menyaring daftar wilayah

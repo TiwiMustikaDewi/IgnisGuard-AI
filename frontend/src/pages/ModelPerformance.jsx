@@ -325,7 +325,11 @@ export default function ModelPerformance({ embedded = false }) {
           <RevealSection className="glass-bento p-5 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-[16.5px] font-semibold text-white">
-                Tabel <span className="title-accent-ember">Uji Banding Detail</span> Tahun 2025
+                Tabel{' '}
+                <span className="title-accent-ember mx-1">
+                  Uji Banding Detail
+                </span>{' '}
+                Tahun 2025
               </h3>
               <span className="text-xs text-zinc-400">
                 Klik baris model untuk meninjau sorotannya
@@ -553,7 +557,8 @@ export default function ModelPerformance({ embedded = false }) {
 
           <RevealSection className="glass-bento p-5 sm:p-6">
             <h3 className="text-[16.5px] font-semibold text-white">
-              Peningkatan Terhadap <span className="title-accent-sky">Baseline Historis</span>
+              Peningkatan Terhadap{' '}
+              <span className="title-accent-sky ml-1">Baseline Historis</span>
             </h3>
 
             <div className="mt-4 grid gap-4 md:grid-cols-3">
