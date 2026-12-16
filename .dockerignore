@@ -1,0 +1,13 @@
+.git
+.venv
+venv
+__pycache__
+*.pyc
+frontend/node_modules
+frontend/dist
+frontend/.vite
+data/raw
+scripts
+docs
+*.log
+*.tmp

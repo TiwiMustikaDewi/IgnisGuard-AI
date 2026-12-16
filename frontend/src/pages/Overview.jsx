@@ -100,10 +100,11 @@ export default function Overview() {
     province: province || undefined,
   })
 
-  const mapHotspots = useApi('/api/geospatial/hotspots', {
-    year,
-    month: month ?? undefined,
-  })
+  const mapHotspots = useApi(
+    '/api/geospatial/hotspots',
+    { year, month: month ?? undefined },
+    { keepPreviousData: false },
+  )
 
   const vulnSummary = useApi(
     '/api/vulnerability/summary',
@@ -317,7 +318,10 @@ export default function Overview() {
                 mapHotspots.refetch()
               }}
             />
-          ) : boundaries.loading || !mergedGeoJson ? (
+          ) : boundaries.loading ||
+            mapHotspots.loading ||
+            mapHotspots.data == null ||
+            !mergedGeoJson ? (
             <MapSkeleton title="Menyiapkan peta komando 3D Nusantara..." />
           ) : (
             <HotspotMap

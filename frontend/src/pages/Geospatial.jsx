@@ -45,17 +45,21 @@ export default function Geospatial({ embedded = false, hideFilterBar = false }) 
   const activeClimateMonth = month ?? 9
   const boundaries = useBoundaries()
 
-  const districtRequest = useApi('/api/geospatial/hotspots', {
-    year,
-    month: month ?? undefined,
-  })
-  const climateDistricts = useApi('/api/climate/districts', {
-    year,
-    month: activeClimateMonth,
-  })
-  const pred2025 = useApi('/api/early-warning/predictions', {
-    month: activeClimateMonth,
-  })
+  const districtRequest = useApi(
+    '/api/geospatial/hotspots',
+    { year, month: month ?? undefined },
+    { keepPreviousData: false },
+  )
+  const climateDistricts = useApi(
+    '/api/climate/districts',
+    { year, month: activeClimateMonth },
+    { keepPreviousData: false },
+  )
+  const pred2025 = useApi(
+    '/api/early-warning/predictions',
+    { month: activeClimateMonth },
+    { keepPreviousData: false },
+  )
   const insightsReq = useApi('/api/overview/insights', {
     year,
     month: month ?? undefined,
@@ -348,15 +352,32 @@ export default function Geospatial({ embedded = false, hideFilterBar = false }) 
 
       <RevealSection stagger={0.08} className="grid items-start gap-5 xl:grid-cols-12">
         <div className="space-y-2.5 xl:col-span-8">
-          {boundaries.error || districtRequest.error ? (
+          {boundaries.error ||
+          districtRequest.error ||
+          climateDistricts.error ||
+          pred2025.error ? (
             <ErrorState
-              message={boundaries.error || districtRequest.error}
+              message={
+                boundaries.error ||
+                districtRequest.error ||
+                climateDistricts.error ||
+                pred2025.error
+              }
               onRetry={() => {
                 boundaries.refetch()
                 districtRequest.refetch()
+                climateDistricts.refetch()
+                pred2025.refetch()
               }}
             />
-          ) : boundaries.loading || !mergedGeoJson ? (
+          ) : boundaries.loading ||
+            districtRequest.loading ||
+            climateDistricts.loading ||
+            pred2025.loading ||
+            districtRequest.data == null ||
+            climateDistricts.data == null ||
+            pred2025.data == null ||
+            !mergedGeoJson ? (
             <MapSkeleton title="Memuat lapisan peta interaktif 3D..." />
           ) : (
             <HotspotMap

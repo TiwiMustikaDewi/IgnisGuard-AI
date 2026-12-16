@@ -77,9 +77,11 @@ export default function Mitigation({ embedded = false, hideFilterBar = false }) 
     province,
     district_id: districtId,
   })
-  const mapAttributes = useApi('/api/mitigation/map-attributes', {
-    month: activeMonth,
-  })
+  const mapAttributes = useApi(
+    '/api/mitigation/map-attributes',
+    { month: activeMonth },
+    { keepPreviousData: false },
+  )
   const districts = useApi('/api/mitigation/districts', {
     month: activeMonth,
     priority: mitigationPriority === 'All' ? undefined : mitigationPriority,
@@ -427,7 +429,10 @@ export default function Mitigation({ embedded = false, hideFilterBar = false }) 
                 mapAttributes.refetch()
               }}
             />
-          ) : boundaries.loading || !mergedGeoJson ? (
+          ) : boundaries.loading ||
+            mapAttributes.loading ||
+            !mapAttributes.data ||
+            !mergedGeoJson ? (
             <MapSkeleton title="Memuat peta prioritas mitigasi..." />
           ) : (
             <MitigationMap
