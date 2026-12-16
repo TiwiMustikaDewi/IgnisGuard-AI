@@ -296,7 +296,7 @@ export default function Overview() {
           <StatCard
             title="Deteksi Dini AI (-2 Bulan)"
             value={`${recallPer100}%`}
-            badge={`AUC ${formatPercent(s.model_roc_auc_high)}`}
+            badge={`AUC ${formatPercent(s.model_roc_auc ?? s.model_roc_auc_high)}`}
             progress={recallPer100}
             accent="#818CF8"
             description={`Populasi rentan cakupan: ${formatCompact(vulnSummary.data?.vulnerable_population)} jiwa (BPS)`}
