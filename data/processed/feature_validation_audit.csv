@@ -1,0 +1,14 @@
+check,passed
+unique_district_month,True
+no_missing_features,True
+finite_features,True
+no_missing_target,True
+valid_target_classes,True
+unique_feature_names,True
+historical_feature_dates,True
+all_splits_available,True
+no_forbidden_features,True
+chronological_split,True
+train_has_all_classes,True
+validation_has_all_classes,True
+test_has_all_classes,True

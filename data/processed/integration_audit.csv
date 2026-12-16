@@ -1,0 +1,11 @@
+metric,value
+master_rows,49824
+boundary_features,519
+archive_available_rows,48267
+archive_unavailable_rows,1557
+rows_with_detections,28226
+rows_without_recorded_detections,20041
+original_hotspot_count,1114114
+integrated_hotspot_count,1114114
+duplicate_keys,0
+population_districts_separate,514

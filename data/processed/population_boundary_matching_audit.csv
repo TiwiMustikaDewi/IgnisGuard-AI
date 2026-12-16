@@ -1,0 +1,15 @@
+check,passed
+all_boundary_features_preserved,True
+all_bps_districts_matched,True
+five_additional_features_preserved,True
+expected_unmatched_features,True
+unique_boundary_ids,True
+unique_population_assignment,True
+all_bps_population_keys_matched,True
+national_population_preserved,True
+vulnerable_population_preserved,True
+matched_population_complete,True
+unmatched_population_remains_null,True
+all_provinces_preserved,True
+gender_total_consistent,True
+vulnerable_age_total_consistent,True

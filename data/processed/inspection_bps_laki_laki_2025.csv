@@ -1,0 +1,583 @@
+row_number,region_name
+1,
+2,
+3,
+4,ACEH
+5,Simeulue
+6,Aceh Singkil
+7,Aceh Selatan
+8,Aceh Tenggara
+9,Aceh Timur
+10,Aceh Tengah
+11,Aceh Barat
+12,Aceh Besar
+13,Pidie
+14,Bireuen
+15,Aceh Utara
+16,Aceh Barat Daya
+17,Gayo Lues
+18,Aceh Tamiang
+19,Nagan Raya
+20,Aceh Jaya
+21,Bener Meriah
+22,Pidie Jaya
+23,Kota Banda Aceh
+24,Kota Sabang
+25,Kota Langsa
+26,Kota Lhokseumawe
+27,Kota Subulussalam
+28,SUMATERA UTARA
+29,Nias
+30,Mandailing Natal
+31,Tapanuli Selatan
+32,Tapanuli Tengah
+33,Tapanuli Utara
+34,Toba Samosir / Toba
+35,Labuhan Batu
+36,Asahan
+37,Simalungun
+38,Dairi
+39,Karo
+40,Deli Serdang
+41,Langkat
+42,Nias Selatan
+43,Humbang Hasundutan
+44,Pakpak Bharat
+45,Samosir
+46,Serdang Bedagai
+47,Batu Bara
+48,Padang Lawas Utara
+49,Padang Lawas
+50,Labuhan Batu Selatan
+51,Labuhan Batu Utara
+52,Nias Utara
+53,Nias Barat
+54,Kota Sibolga
+55,Kota Tanjung Balai
+56,Kota Pematang Siantar
+57,Kota Tebing Tinggi
+58,Kota Medan
+59,Kota Binjai
+60,Kota Padangsidimpuan
+61,Kota Gunungsitoli
+62,SUMATERA BARAT
+63,Kepulauan Mentawai
+64,Pesisir Selatan
+65,Solok
+66,Sijunjung
+67,Tanah Datar
+68,Padang Pariaman
+69,Agam
+70,Lima Puluh Kota
+71,Pasaman
+72,Solok Selatan
+73,Dharmasraya
+74,Pasaman Barat
+75,Kota Padang
+76,Kota Solok
+77,Kota Sawah Lunto
+78,Kota Padang Panjang
+79,Kota Bukittinggi
+80,Kota Payakumbuh
+81,Kota Pariaman
+82,RIAU
+83,Kuantan Singingi
+84,Indragiri Hulu
+85,Indragiri Hilir
+86,Pelalawan
+87,Siak
+88,Kampar
+89,Rokan Hulu
+90,Bengkalis
+91,Rokan Hilir
+92,Kepulauan Meranti
+93,Kota Pekanbaru
+94,Kota Dumai
+95,JAMBI
+96,Kerinci
+97,Merangin
+98,Sarolangun
+99,Batang Hari
+100,Muaro Jambi
+101,Tanjung Jabung Timur
+102,Tanjung Jabung Barat
+103,Tebo
+104,Bungo
+105,Kota Jambi
+106,Kota Sungai Penuh
+107,SUMATERA SELATAN
+108,Ogan Komering Ulu
+109,Ogan Komering Ilir
+110,Muara Enim
+111,Lahat
+112,Musi Rawas
+113,Musi Banyuasin
+114,Banyu Asin
+115,Ogan Komering Ulu Selatan
+116,Ogan Komering Ulu Timur
+117,Ogan Ilir
+118,Empat Lawang
+119,Penukal Abab Lematang Ilir
+120,Musi Rawas Utara
+121,Kota Palembang
+122,Kota Prabumulih
+123,Kota Pagar Alam
+124,Kota Lubuklinggau
+125,BENGKULU
+126,Bengkulu Selatan
+127,Rejang Lebong
+128,Bengkulu Utara
+129,Kaur
+130,Seluma
+131,Mukomuko
+132,Lebong
+133,Kepahiang
+134,Bengkulu Tengah
+135,Kota Bengkulu
+136,LAMPUNG
+137,Lampung Barat
+138,Tanggamus
+139,Lampung Selatan
+140,Lampung Timur
+141,Lampung Tengah
+142,Lampung Utara
+143,Way Kanan
+144,Tulangbawang
+145,Pesawaran
+146,Pringsewu
+147,Mesuji
+148,Tulang Bawang Barat
+149,Pesisir Barat
+150,Kota Bandar Lampung
+151,Kota Metro
+152,KEP. BANGKA BELITUNG
+153,Bangka
+154,Belitung
+155,Bangka Barat
+156,Bangka Tengah
+157,Bangka Selatan
+158,Belitung Timur
+159,Kota Pangkal Pinang
+160,KEPULAUAN RIAU
+161,Karimun
+162,Bintan
+163,Natuna
+164,Lingga
+165,Kepulauan Anambas
+166,Kota Batam
+167,Kota Tanjung Pinang
+168,DKI JAKARTA
+169,Kep. Seribu
+170,Kota Jakarta Selatan
+171,Kota Jakarta Timur
+172,Kota Jakarta Pusat
+173,Kota Jakarta Barat
+174,Kota Jakarta Utara
+175,JAWA BARAT
+176,Bogor
+177,Sukabumi
+178,Cianjur
+179,Bandung
+180,Garut
+181,Tasikmalaya
+182,Ciamis
+183,Kuningan
+184,Cirebon
+185,Majalengka
+186,Sumedang
+187,Indramayu
+188,Subang
+189,Purwakarta
+190,Karawang
+191,Bekasi
+192,Bandung Barat
+193,Pangandaran
+194,Kota Bogor
+195,Kota Sukabumi
+196,Kota Bandung
+197,Kota Cirebon
+198,Kota Bekasi
+199,Kota Depok
+200,Kota Cimahi
+201,Kota Tasikmalaya
+202,Kota Banjar
+203,JAWA TENGAH
+204,Cilacap
+205,Banyumas
+206,Purbalingga
+207,Banjarnegara
+208,Kebumen
+209,Purworejo
+210,Wonosobo
+211,Magelang
+212,Boyolali
+213,Klaten
+214,Sukoharjo
+215,Wonogiri
+216,Karanganyar
+217,Sragen
+218,Grobogan
+219,Blora
+220,Rembang
+221,Pati
+222,Kudus
+223,Jepara
+224,Demak
+225,Semarang
+226,Temanggung
+227,Kendal
+228,Batang
+229,Pekalongan
+230,Pemalang
+231,Tegal
+232,Brebes
+233,Kota Magelang
+234,Kota Surakarta
+235,Kota Salatiga
+236,Kota Semarang
+237,Kota Pekalongan
+238,Kota Tegal
+239,D I YOGYAKARTA
+240,Kulon Progo
+241,Bantul
+242,Gunung Kidul
+243,Sleman
+244,Kota Yogyakarta
+245,JAWA TIMUR
+246,Pacitan
+247,Ponorogo
+248,Trenggalek
+249,Tulungagung
+250,Blitar
+251,Kediri
+252,Malang
+253,Lumajang
+254,Jember
+255,Banyuwangi
+256,Bondowoso
+257,Situbondo
+258,Probolinggo
+259,Pasuruan
+260,Sidoarjo
+261,Mojokerto
+262,Jombang
+263,Nganjuk
+264,Madiun
+265,Magetan
+266,Ngawi
+267,Bojonegoro
+268,Tuban
+269,Lamongan
+270,Gresik
+271,Bangkalan
+272,Sampang
+273,Pamekasan
+274,Sumenep
+275,Kota Kediri
+276,Kota Blitar
+277,Kota Malang
+278,Kota Probolinggo
+279,Kota Pasuruan
+280,Kota Mojokerto
+281,Kota Madiun
+282,Kota Surabaya
+283,Kota Batu
+284,BANTEN
+285,Pandeglang
+286,Lebak
+287,Tangerang
+288,Serang
+289,Kota Tangerang
+290,Kota Cilegon
+291,Kota Serang
+292,Kota Tangerang Selatan
+293,BALI
+294,Jembrana
+295,Tabanan
+296,Badung
+297,Gianyar
+298,Klungkung
+299,Bangli
+300,Karangasem
+301,Buleleng
+302,Kota Denpasar
+303,NUSA TENGGARA BARAT
+304,Lombok Barat
+305,Lombok Tengah
+306,Lombok Timur
+307,Sumbawa
+308,Dompu
+309,Bima
+310,Sumbawa Barat
+311,Lombok Utara
+312,Kota Mataram
+313,Kota Bima
+314,NUSA TENGGARA TIMUR
+315,Sumba Barat
+316,Sumba Timur
+317,Kupang
+318,Timor Tengah Selatan
+319,Timor Tengah Utara
+320,Belu
+321,Alor
+322,Lembata
+323,Flores Timur
+324,Sikka
+325,Ende
+326,Ngada
+327,Manggarai
+328,Rote Ndao
+329,Manggarai Barat
+330,Sumba Tengah
+331,Sumba Barat Daya
+332,Nagekeo
+333,Manggarai Timur
+334,Sabu Raijua
+335,Malaka
+336,Kota Kupang
+337,KALIMANTAN BARAT
+338,Sambas
+339,Bengkayang
+340,Landak
+341,Mempawah
+342,Sanggau
+343,Ketapang
+344,Sintang
+345,Kapuas Hulu
+346,Sekadau
+347,Melawi
+348,Kayong Utara
+349,Kubu Raya
+350,Kota Pontianak
+351,Kota Singkawang
+352,KALIMANTAN TENGAH
+353,Kotawaringin Barat
+354,Kotawaringin Timur
+355,Kapuas
+356,Barito Selatan
+357,Barito Utara
+358,Sukamara
+359,Lamandau
+360,Seruyan
+361,Katingan
+362,Pulang Pisau
+363,Gunung Mas
+364,Barito Timur
+365,Murung Raya
+366,Kota Palangka Raya
+367,KALIMANTAN SELATAN
+368,Tanah Laut
+369,Kotabaru
+370,Banjar
+371,Barito Kuala
+372,Tapin
+373,Hulu Sungai Selatan
+374,Hulu Sungai Tengah
+375,Hulu Sungai Utara
+376,Tabalong
+377,Tanah Bumbu
+378,Balangan
+379,Kota Banjarmasin
+380,Kota Banjar Baru
+381,KALIMANTAN TIMUR
+382,Paser
+383,Kutai Barat
+384,Kutai Kartanegara
+385,Kutai Timur
+386,Berau
+387,Penajam Paser Utara
+388,Mahakam Ulu
+389,Kota Balikpapan
+390,Kota Samarinda
+391,Kota Bontang
+392,KALIMANTAN UTARA
+393,Malinau
+394,Bulungan
+395,Tana Tidung
+396,Nunukan
+397,Kota Tarakan
+398,SULAWESI UTARA
+399,Bolaang Mongondow
+400,Minahasa
+401,Kepulauan Sangihe
+402,Kepulauan Talaud
+403,Minahasa Selatan
+404,Minahasa Utara
+405,Bolaang Mongondow Utara
+406,Siau Tagulandang Biaro
+407,Minahasa Tenggara
+408,Bolaang Mongondow Selatan
+409,Bolaang Mongondow Timur
+410,Kota Manado
+411,Kota Bitung
+412,Kota Tomohon
+413,Kota Kotamobagu
+414,SULAWESI TENGAH
+415,Banggai Kepulauan
+416,Banggai
+417,Morowali
+418,Poso
+419,Donggala
+420,Toli-Toli
+421,Buol
+422,Parigi Moutong
+423,Tojo Una-Una
+424,Sigi
+425,Banggai Laut
+426,Morowali Utara
+427,Kota Palu
+428,SULAWESI SELATAN
+429,Kepulauan Selayar
+430,Bulukumba
+431,Bantaeng
+432,Jeneponto
+433,Takalar
+434,Gowa
+435,Sinjai
+436,Maros
+437,Pangkajene dan Kepulauan
+438,Barru
+439,Bone
+440,Soppeng
+441,Wajo
+442,Sidenreng Rappang
+443,Pinrang
+444,Enrekang
+445,Luwu
+446,Tana Toraja
+447,Luwu Utara
+448,Luwu Timur
+449,Toraja Utara
+450,Kota Makasar
+451,Kota Parepare
+452,Kota Palopo
+453,SULAWESI TENGGARA
+454,Buton
+455,Muna
+456,Konawe
+457,Kolaka
+458,Konawe Selatan
+459,Bombana
+460,Wakatobi
+461,Kolaka Utara
+462,Buton Utara
+463,Konawe Utara
+464,Kolaka Timur
+465,Konawe Kepulauan
+466,Muna Barat
+467,Buton Tengah
+468,Buton Selatan
+469,Kota Kendari
+470,Kota Baubau
+471,GORONTALO
+472,Boalemo
+473,Gorontalo
+474,Pohuwato
+475,Bone Bolango
+476,Gorontalo Utara
+477,Kota Gorontalo
+478,SULAWESI BARAT
+479,Majene
+480,Polewali Mandar
+481,Mamasa
+482,Mamuju
+483,Mamuju Utara / Pasangkayu
+484,Mamuju Tengah
+485,MALUKU
+486,Maluku Tenggara Barat / Kepulauan Tanimbar
+487,Maluku Tenggara
+488,Maluku Tengah
+489,Buru
+490,Kepulauan Aru
+491,Seram Bagian Barat
+492,Seram Bagian Timur
+493,Maluku Barat Daya
+494,Buru Selatan
+495,Kota Ambon
+496,Kota Tual
+497,MALUKU UTARA
+498,Halmahera Barat
+499,Halmahera Tengah
+500,Kepulauan Sula
+501,Halmahera Selatan
+502,Halmahera Utara
+503,Halmahera Timur
+504,Pulau Morotai
+505,Pulau Taliabu
+506,Kota Ternate
+507,Kota Tidore Kepulauan
+508,PAPUA BARAT
+509,Fakfak
+510,Kaimana
+511,Teluk Wondama
+512,Teluk Bintuni
+513,Manokwari
+514,Sorong Selatan
+515,Sorong
+516,Raja Ampat
+517,Tambrauw
+518,Maybrat
+519,Manokwari Selatan
+520,Pegunungan Arfak
+521,Kota Sorong
+522,PAPUA BARAT DAYA
+523,Raja Ampat
+524,Sorong
+525,Sorong Selatan
+526,Maybrat
+527,Tambrauw
+528,Kota Sorong
+529,PAPUA
+530,Merauke
+531,Jayawijaya
+532,Jayapura
+533,Nabire
+534,Kepulauan Yapen
+535,Biak Numfor
+536,Paniai
+537,Puncak Jaya
+538,Mimika
+539,Boven Digoel
+540,Mappi
+541,Asmat
+542,Yahukimo
+543,Pegunungan Bintang
+544,Tolikara
+545,Sarmi
+546,Keerom
+547,Waropen
+548,Supiori
+549,Mamberamo Raya
+550,Nduga
+551,Lanny Jaya
+552,Mamberamo Tengah
+553,Yalimo
+554,Puncak
+555,Dogiyai
+556,Intan Jaya
+557,Deiyai
+558,Kota Jayapura
+559,PAPUA SELATAN
+560,Merauke
+561,Boven Digoel
+562,Mappi
+563,Asmat
+564,PAPUA TENGAH
+565,Mimika
+566,Dogiyai
+567,Deiyai
+568,Nabire
+569,Paniai
+570,Intan Jaya
+571,Puncak
+572,Puncak Jaya
+573,PAPUA PEGUNUNGAN
+574,Nduga
+575,Jayawijaya
+576,Lanny Jaya
+577,Tolikara
+578,Mamberamo Tengah
+579,Yalimo
+580,Yahukimo
+581,Pegunungan Bintang
+582,INDONESIA

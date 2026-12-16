@@ -1,0 +1,50 @@
+# =====================================
+# IGNISGUARD AI - GITIGNORE
+# =====================================
+
+# Python Virtual Environment
+.venv/
+venv/
+env/
+
+# Python Cache
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Frontend Dependencies
+node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Environment Variables
+.env
+.env.*
+!.env.example
+
+# Raw Research Datasets
+data/raw/
+
+# Intermediate Datasets
+data/processed/hotspots_by_year/
+data/processed/hotspots_cleaned.parquet
+data/processed/unmatched_*.parquet
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# IDE
+.vscode/
+.idea/
+
+# Operating System
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Temporary Files
+*.tmp
+*.temp

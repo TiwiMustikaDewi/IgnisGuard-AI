@@ -1,0 +1,10 @@
+split,target_class,target_label,observations
+test,0,Low,3557
+test,1,Moderate,1899
+test,2,High,772
+train,0,Low,16308
+train,1,Moderate,10284
+train,2,High,4548
+validation,0,Low,3456
+validation,1,Moderate,1903
+validation,2,High,869

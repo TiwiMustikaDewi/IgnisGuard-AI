@@ -1,0 +1,11 @@
+check,passed
+test_rows_complete,True
+unique_district_month,True
+district_features_complete,True
+all_test_months_available,True
+confusion_matrix_total,True
+valid_prediction_classes,True
+probability_scores_complete,True
+monthly_summary_complete,True
+district_summary_complete,True
+high_detection_consistency,True

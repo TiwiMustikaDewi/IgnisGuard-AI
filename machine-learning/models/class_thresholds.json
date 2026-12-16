@@ -1,0 +1,13 @@
+{
+    "low_threshold": 1.0,
+    "high_threshold": 16.0,
+    "low_percentile": 0.5,
+    "high_percentile": 0.85,
+    "threshold_source": "Training 2019-2023",
+    "target": "Monthly mapped hotspot count",
+    "class_names": {
+        "0": "Low",
+        "1": "Moderate",
+        "2": "High"
+    }
+}

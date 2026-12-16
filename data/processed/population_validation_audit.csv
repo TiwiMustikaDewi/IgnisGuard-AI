@@ -1,0 +1,9 @@
+check,expected,actual,passed
+province_count,38,38,True
+district_count,514,514,True
+male_population,143547955,143547955,True
+female_population,140890827,140890827,True
+national_population,284438782,284438782,True
+missing_values,0,0,True
+duplicate_districts,0,0,True
+age_total_mismatches,0,0,True

@@ -1,0 +1,10 @@
+step,before,after,removed
+Missing critical values,1307603,1307603,0
+Invalid coordinates,1307603,1307603,0
+Invalid observation year,1307603,1307603,0
+Source year mismatch,1307603,1307603,0
+Confidence filtering,1307603,1217914,89689
+Vegetation fire filtering,1217914,1115948,101966
+Invalid FRP,1115948,1115948,0
+Invalid acquisition time,1115948,1115948,0
+Duplicate detections,1115948,1115948,0

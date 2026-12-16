@@ -1,0 +1,58 @@
+check,passed,details
+Required columns,True,Missing columns: set()
+Total master rows,True,49824
+Unique district features,True,519
+Duplicate district-month keys,True,0
+Missing primary keys,True,
+Spatial missing values,True,
+Latitude range,True,
+Longitude range,True,
+District spatial consistency,True,
+Year range,True,
+Month range,True,
+Monthly periods,True,96
+Date consistency,True,
+Complete district time series,True,
+Complete district-month grid,True,"Missing: 0, Extra: 0"
+Climate missing values,True,
+Climate finite values,True,
+Relative humidity range,True,
+Non-negative precipitation,True,
+Non-negative monthly rainfall,True,
+Non-negative wind speed,True,
+Surface soil wetness range,True,
+Root zone soil wetness range,True,
+Temperature minimum consistency,True,
+Temperature maximum consistency,True,
+Monthly rainfall conversion,True,
+Archive period consistency,True,
+Archive available observations,True,48267
+Archive unavailable observations,True,1557
+Detection observations,True,28226
+No recorded detection observations,True,20041
+No detections outside archive,True,
+Total mapped hotspots,True,1114114.0
+Non-negative hotspot values,True,
+Integer hotspot counts,True,
+Positive recorded detections,True,
+Confidence count consistency,True,
+High confidence ratio consistency,True,
+Active fire days range,True,
+Positive active days,True,
+FRP minimum consistency,True,
+FRP maximum consistency,True,
+FRP aggregation consistency,True,
+Hotspot status consistency,True,
+Unavailable archive remains missing,True,
+Available archive count completeness,True,
+No detection count equals zero,True,
+Undefined hotspot statistics remain missing,True,
+Recorded hotspot statistics complete,True,
+ONI missing values,True,
+ONI finite values,True,
+National ONI monthly consistency,True,
+ONI category consistency,True,
+Unique monthly ENSO records,True,
+ONI lag 3 consistency,True,
+Historical hotspot target available,True,
+Historical climate features available,True,
