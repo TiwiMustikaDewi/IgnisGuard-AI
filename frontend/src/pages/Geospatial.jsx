@@ -4,7 +4,6 @@ import { ChevronLeft, ChevronRight, Layers } from 'lucide-react'
 import PageHeader from '../components/ui/PageHeader'
 import StatCard from '../components/ui/StatCard'
 import CountUpText from '../components/ui/CountUpText'
-import HighlighterWipe from '../components/ui/HighlighterWipe'
 import RevealSection from '../components/ui/RevealSection'
 import ErrorState from '../components/ui/ErrorState'
 import RegionFilterControls from '../components/ui/RegionFilterControls'
@@ -20,14 +19,14 @@ import useAnalyticalContext from '../hooks/useAnalyticalContext'
 import { formatNumber, formatMonth, formatDecimal } from '../utils/formatters'
 
 const LAYER_OPTIONS = [
-  { id: 'hotspot', label: 'Titik Panas VIIRS', activeClass: 'bg-[#DC2626] text-white' },
-  { id: 'drought_soil', label: 'Kekeringan Tanah', activeClass: 'bg-[#EA580C] text-white' },
-  { id: 'temperature', label: 'Suhu Maksimum', activeClass: 'bg-[#D97706] text-white' },
-  { id: 'rainfall', label: 'Curah Hujan', activeClass: 'bg-[#0284C7] text-white' },
-  { id: 'prediction', label: 'Prediksi AI 2025', activeClass: 'bg-[#4F46E5] text-white' },
+  { id: 'hotspot', label: 'Titik Panas VIIRS', activeClass: 'bg-red-500/25 text-red-200 border border-red-400/45' },
+  { id: 'drought_soil', label: 'Kekeringan Tanah', activeClass: 'bg-orange-500/25 text-orange-200 border border-orange-400/45' },
+  { id: 'temperature', label: 'Suhu Maksimum', activeClass: 'bg-amber-500/25 text-amber-200 border border-amber-400/45' },
+  { id: 'rainfall', label: 'Curah Hujan', activeClass: 'bg-sky-500/25 text-sky-200 border border-sky-400/45' },
+  { id: 'prediction', label: 'Prediksi AI 2025', activeClass: 'bg-indigo-500/25 text-indigo-200 border border-indigo-400/45' },
 ]
 
-export default function Geospatial({ embedded = false }) {
+export default function Geospatial({ embedded = false, hideFilterBar = false }) {
   const {
     year,
     month,
@@ -198,34 +197,34 @@ export default function Geospatial({ embedded = false }) {
     const drv0 = ins.drivers?.[0]
     return [
       {
-        badge: 'Pusat Titik Panas',
+        badge: 'Episentrum Spasial',
         title: topD
-          ? `${topD.district_name} paling tinggi (${formatNumber(topD.hotspot_count)})`
+          ? `${topD.district_name} (${formatNumber(topD.hotspot_count)} titik)`
           : 'Pantauan Titik Panas Aktif',
         body: topD
-          ? `Pada ${period}, ${topD.district_name} (${topD.province_name || 'wilayah aktif'}) mencatat jumlah deteksi titik panas satelit tertinggi dibanding wilayah lain di cakupan ini.`
-          : 'Pilih tahun atau bulan lain untuk memantau distribusi wilayah dengan titik panas aktif.',
+          ? `Konsentrasi tertinggi pada ${period} berada di ${topD.district_name} (${topD.province_name || 'wilayah aktif'}).`
+          : 'Pilih periode bulan atau tahun untuk memantau sebaran titik panas aktif.',
       },
       {
-        badge: 'Faktor Kekeringan Lahan',
-        title: drv0 ? `${drv0.label} Paling Berkaitan` : 'Kondisi Kering & Api',
+        badge: 'Korelasi Lahan',
+        title: drv0 ? `${drv0.label} (ρ = ${formatDecimal(drv0.correlation, 2)})` : 'Kekeringan & Api',
         body: drv0
-          ? `Secara statistik pada cakupan ini, ${drv0.label} memiliki keterkaitan paling menonjol terhadap kemunculan titik panas (nilai korelasi ${formatDecimal(drv0.correlation, 2)}). Gunakan tombol Lapisan Peta untuk melihat poligon wilayahnya.`
-          : 'Gunakan pilihan lapisan Kekeringan Tanah dan Curah Hujan pada peta untuk melihat keselarasan kondisi kering dan titik panas.',
+          ? `${drv0.label} mencatat keterkaitan terkuat terhadap kemunculan titik panas pada cakupan ini.`
+          : 'Aktifkan lapisan Kekeringan Tanah atau Curah Hujan untuk membandingkan kondisi fisik lahan.',
       },
       {
-        badge: 'Rekor Tahun Terburuk',
+        badge: 'Rekor Historis',
         title: ins.worst_year
-          ? `Puncak Nasional Tahun ${ins.worst_year.year}`
-          : 'Tren Delapan Tahun',
+          ? `Lonjakan Puncak ${ins.worst_year.year}`
+          : 'Tren 2018–2025',
         body: ins.worst_year
-          ? `Dalam periode 2018–2025, lonjakan terparah terjadi pada ${ins.worst_year.year} (${formatNumber(ins.worst_year.hotspot_count)} titik panas). Wilayah dengan kebasahan tanah di bawah 0,55 menandakan permukaan lahan sangat kering.`
-          : 'Perbandingan tahun membantu masyarakat memahami perubahan antara tahun kering El Niño dan tahun basah.',
+          ? `Tahun ${ins.worst_year.year} mencatat ${formatNumber(ins.worst_year.hotspot_count)} titik panas saat indeks kebasahan tanah turun di bawah 0,55.`
+          : 'Perbandingan antartahun memperlihatkan kontras fase kering El Niño dan tahun basah.',
       },
       {
-        badge: 'Panduan Baca Data',
-        title: 'Titik Panas Satelit vs Kebakaran Nyata',
-        body: 'Titik panas VIIRS merupakan deteksi anomali suhu panas dari satelit (bukan kepastian kebakaran di lapangan), sehingga tetap membutuhkan verifikasi tim daerah.',
+        badge: 'Catatan Metodologi',
+        title: 'Anomali Termal vs Verifikasi',
+        body: 'Deteksi satelit VIIRS menandakan anomali suhu permukaan yang menjadi rujukan verifikasi tim lapangan.',
       },
     ]
   }, [topDistricts, ins, period])
@@ -233,10 +232,10 @@ export default function Geospatial({ embedded = false }) {
   const activeSlide = insightSlides[slideIdx % insightSlides.length]
 
   const mapToolbar = (
-    <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className="mr-1 inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-[#475569]">
-          <Layers size={13} className="text-[#EA580C]" /> Lapisan Peta:
+        <span className="mr-1 inline-flex items-center gap-1 text-[10.5px] font-medium uppercase tracking-wider text-zinc-400">
+          <Layers size={12} className="text-orange-400" /> Lapisan:
         </span>
         {LAYER_OPTIONS.map((opt) => {
           const active = layerMode === opt.id
@@ -245,10 +244,10 @@ export default function Geospatial({ embedded = false }) {
               key={opt.id}
               type="button"
               onClick={() => setLayerMode(opt.id)}
-              className={`rounded-full px-3 py-1 text-xs font-semibold transition-all ${
+              className={`rounded-full px-3 py-1 text-xs font-medium transition-all ${
                 active
-                  ? `${opt.activeClass} shadow-xs`
-                  : 'border border-slate-200 bg-white text-[#475569] hover:text-[#0F172A]'
+                  ? opt.activeClass
+                  : 'border border-white/10 bg-white/[0.04] text-zinc-400 hover:bg-white/[0.08] hover:text-white'
               }`}
             >
               {opt.label}
@@ -257,63 +256,56 @@ export default function Geospatial({ embedded = false }) {
         })}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#0F172A]">
-        <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#FED7AA] bg-[#FFF7ED] px-2.5 py-1 text-[11px] text-[#C2410C]">
+      <div className="flex flex-wrap items-center gap-1.5 text-xs font-medium">
+        <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-orange-500/30 bg-orange-500/12 px-2.5 py-0.5 text-[11px] text-orange-200">
           <input
             type="checkbox"
             checked={showFireMarkers}
             onChange={(e) => setShowFireMarkers(e.target.checked)}
-            className="accent-[#EA580C]"
+            className="accent-orange-500"
           />
-          Animasi Titik Api
+          Titik Api
         </label>
-        <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#FECACA] bg-[#FEF2F2]/70 px-2.5 py-1 text-[11px] text-[#B91C1C]">
+        <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-red-500/30 bg-red-500/12 px-2.5 py-0.5 text-[11px] text-red-200">
           <input
             type="checkbox"
             checked={highlightDrySoil}
             onChange={(e) => setHighlightDrySoil(e.target.checked)}
-            className="accent-[#DC2626]"
+            className="accent-red-500"
           />
-          Tanah Kering (&lt;0,55)
+          Tanah &lt;0,55
         </label>
-        <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#FDE68A] bg-[#FFFBEB]/80 px-2.5 py-1 text-[11px] text-[#B45309]">
+        <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/12 px-2.5 py-0.5 text-[11px] text-amber-200">
           <input
             type="checkbox"
             checked={highlightLowRain}
             onChange={(e) => setHighlightLowRain(e.target.checked)}
-            className="accent-[#D97706]"
+            className="accent-amber-500"
           />
-          Hujan Minim (&lt;60 mm)
+          Hujan &lt;60mm
         </label>
       </div>
     </div>
   )
 
   return (
-    <div className="space-y-6">
-      {embedded ? (
-        <div className="card-3d-ceramic p-4">
-          <RegionFilterControls showYear showMonth showProvince showDistrict />
-        </div>
-      ) : (
-        <PageHeader
-          eyebrow="02 · Peta Sebaran & Faktor Lingkungan"
-          title="Peta Interaktif Titik Panas &"
-          highlightText="Kondisi Lahan"
-          description="Ganti lapisan peta untuk melihat kepadatan titik panas satelit, faktor kekeringan tanah permukaan, suhu maksimum, curah hujan minim, hingga prediksi risiko AI 2025."
-        >
-          <RegionFilterControls showYear showMonth showProvince showDistrict />
-        </PageHeader>
-      )}
+    <div className="space-y-5">
+      {!hideFilterBar &&
+        (embedded ? (
+          <div className="glass-bento p-3.5">
+            <RegionFilterControls showYear showMonth showProvince showDistrict />
+          </div>
+        ) : (
+          <PageHeader
+            eyebrow="02 · Peta Sebaran & Faktor Lingkungan"
+            title="Peta Interaktif Titik Panas &"
+            accentText="Kondisi Lahan"
+            description="Eksplorasi 5 lapisan geospasial dari deteksi VIIRS, kebasahan tanah, suhu, curah hujan, hingga risiko AI 2025."
+          >
+            <RegionFilterControls showYear showMonth showProvince showDistrict />
+          </PageHeader>
+        ))}
 
-      {year === 2018 && (
-        <div className="rounded-2xl border border-[#F59E0B]/50 bg-[#FFFBEB] px-4 py-3 text-xs leading-relaxed text-[#92400E] sm:text-sm">
-          <strong className="font-bold text-[#0F172A]">Catatan 2018:</strong>{' '}
-          Arsip satelit tahun 2018 dimulai pada April. Observasi Januari–Maret 2018 belum tersedia di sumber satelit.
-        </div>
-      )}
-
-      {/* KARTU KPI */}
       {districtRequest.loading ? (
         <KpiGridSkeleton count={4} />
       ) : districtRequest.error ? (
@@ -336,27 +328,26 @@ export default function Geospatial({ embedded = false }) {
           <StatCard
             title="Kepercayaan Tinggi"
             value={formatNumber(highConfidence)}
-            description="Deteksi satelit tingkat kepercayaan tinggi"
-            accent="#EA580C"
+            description="Anomali termal berkepercayaan tinggi"
+            accent="#F97316"
           />
           <StatCard
-            title="Wilayah Terdeteksi Panas"
+            title="Wilayah Terdeteksi"
             value={formatNumber(activeDistricts)}
-            description="Kabupaten/kota mencatat minimal 1 titik panas"
-            accent="#D97706"
+            description="Kab/kota dengan ≥ 1 titik panas"
+            accent="#F59E0B"
           />
           <StatCard
             title="Wilayah Tanah Kering"
             value={formatNumber(dryDistrictCount)}
-            description={`Kab/kota berkebasahan tanah < 0,55 (${formatMonth(activeClimateMonth)} ${year})`}
-            accent="#0284C7"
+            description={`GWETTOP < 0,55 (${formatMonth(activeClimateMonth)} ${year})`}
+            accent="#38BDF8"
           />
         </RevealSection>
       )}
 
-      {/* LAYOUT PETA KIRI + PANEL INSIGHT & DETAIL KANAN */}
-      <RevealSection stagger={0.08} className="grid items-start gap-6 xl:grid-cols-12">
-        <div className="space-y-3 xl:col-span-8">
+      <RevealSection stagger={0.08} className="grid items-start gap-5 xl:grid-cols-12">
+        <div className="space-y-2.5 xl:col-span-8">
           {boundaries.error || districtRequest.error ? (
             <ErrorState
               message={boundaries.error || districtRequest.error}
@@ -366,7 +357,7 @@ export default function Geospatial({ embedded = false }) {
               }}
             />
           ) : boundaries.loading || !mergedGeoJson ? (
-            <MapSkeleton title="Memuat peta interaktif dan lapisan iklim Indonesia..." />
+            <MapSkeleton title="Memuat lapisan peta interaktif 3D..." />
           ) : (
             <HotspotMap
               data={mergedGeoJson}
@@ -386,9 +377,9 @@ export default function Geospatial({ embedded = false }) {
           )}
 
           {topDistricts.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1.5 pt-1 text-xs">
-              <span className="mr-1 font-semibold text-[#475569]">
-                Fokus Cepat ({period}):
+            <div className="flex flex-wrap items-center gap-1.5 text-xs">
+              <span className="mr-1 font-medium text-zinc-500">
+                Lompat Cepat:
               </span>
               {topDistricts.slice(0, 5).map((item) => {
                 const active = String(item.district_id) === String(districtId)
@@ -397,10 +388,10 @@ export default function Geospatial({ embedded = false }) {
                     key={item.district_id}
                     type="button"
                     onClick={() => selectDistrict(active ? null : item)}
-                    className={`rounded-full px-3 py-1 font-semibold transition-all ${
+                    className={`rounded-full px-3 py-1 font-medium transition-all ${
                       active
-                        ? 'bg-[#DC2626] text-white shadow-xs'
-                        : 'border border-slate-200 bg-white text-[#0F172A] hover:border-[#EA580C]/50'
+                        ? 'border border-orange-400/50 bg-orange-500/25 text-white'
+                        : 'border border-white/10 bg-white/[0.04] text-zinc-300 hover:border-orange-500/40 hover:text-white'
                     }`}
                   >
                     {item.district_name} · {formatNumber(item.hotspot_count)}
@@ -411,14 +402,13 @@ export default function Geospatial({ embedded = false }) {
           )}
         </div>
 
-        <div className="space-y-5 xl:col-span-4">
-          {/* PANDUAN RINGKAS CARA BACA PETA */}
-          <div className="card-3d-ceramic border-l-4 border-l-[#D97706] p-4 sm:p-5">
+        <div className="space-y-4 xl:col-span-4">
+          <div className="glass-bento p-5">
             <div className="flex items-center justify-between gap-2">
-              <span className="rounded-full bg-[#FFFBEB] px-2.5 py-0.5 text-[11px] font-bold text-[#B45309] ring-1 ring-[#FDE68A]">
+              <span className="rounded-full border border-amber-500/30 bg-amber-500/12 px-2.5 py-0.5 text-[10.5px] font-medium text-amber-300">
                 {activeSlide.badge}
               </span>
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1">
                 <button
                   type="button"
                   aria-label="Slide sebelumnya"
@@ -427,11 +417,11 @@ export default function Geospatial({ embedded = false }) {
                       (prev - 1 + insightSlides.length) % insightSlides.length,
                     )
                   }
-                  className="flex h-7 w-7 items-center justify-center rounded-full border border-slate-200 bg-white text-[#0F172A] hover:bg-slate-50"
+                  className="flex h-6 w-6 items-center justify-center rounded-full border border-white/10 bg-white/[0.05] text-zinc-200 hover:bg-white/12"
                 >
-                  <ChevronLeft size={14} />
+                  <ChevronLeft size={13} />
                 </button>
-                <span className="tabular-nums text-[11px] font-semibold text-[#475569]">
+                <span className="tabular-nums px-1 text-[10.5px] font-medium text-zinc-400">
                   {slideIdx + 1}/{insightSlides.length}
                 </span>
                 <button
@@ -440,109 +430,105 @@ export default function Geospatial({ embedded = false }) {
                   onClick={() =>
                     setSlideIdx((prev) => (prev + 1) % insightSlides.length)
                   }
-                  className="flex h-7 w-7 items-center justify-center rounded-full border border-slate-200 bg-white text-[#0F172A] hover:bg-slate-50"
+                  className="flex h-6 w-6 items-center justify-center rounded-full border border-white/10 bg-white/[0.05] text-zinc-200 hover:bg-white/12"
                 >
-                  <ChevronRight size={14} />
+                  <ChevronRight size={13} />
                 </button>
               </div>
             </div>
 
-            <h3 className="mt-3 text-base font-bold text-[#0F172A]">
+            <h3 className="mt-3 text-[15px] font-semibold text-white">
               {activeSlide.title}
             </h3>
-            <p className="mt-1.5 text-xs leading-relaxed text-[#475569]">
+            <p className="mt-1 text-[12.5px] leading-relaxed text-zinc-400">
               {activeSlide.body}
             </p>
           </div>
 
-          {/* DETAIL WILAYAH TERPILIH (BERSIH PUTIH) */}
-          <div className="card-3d-ceramic border-t-4 border-t-[#EA580C] p-5 text-[#0F172A]">
+          <div className="glass-bento-ember p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#EA580C]">
-                  Detail Wilayah Terpilih
+                <p className="text-[10.5px] font-medium uppercase tracking-[0.07em] text-orange-400">
+                  Inspektor Wilayah 3D
                 </p>
-                <h2 className="mt-0.5 text-lg font-bold text-[#0F172A]">
+                <h3 className="mt-0.5 text-[16px] font-semibold text-white">
                   {selectedDistrictRecord
                     ? selectedDistrictRecord.district_name
-                    : 'Klik Peta atau Tabel'}
-                </h2>
+                    : 'Pilih Petak pada Peta'}
+                </h3>
               </div>
               {districtId && (
                 <button
                   type="button"
                   onClick={() => selectDistrict(null)}
-                  className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-[#475569] hover:text-[#0F172A]"
+                  className="btn-3d-pill px-2.5 py-1 text-[11px] font-medium"
                 >
-                  Hapus Pilihan
+                  Reset
                 </button>
               )}
             </div>
 
             {selectedDistrictRecord ? (
               <>
-                <p className="mt-1 text-xs text-[#475569]">
+                <p className="mt-0.5 text-xs text-zinc-400">
                   {selectedDistrictRecord.province_name || 'Tanpa padanan BPS'} · {period}
                 </p>
 
-                <div className="mt-4 grid grid-cols-2 gap-3 border-t border-slate-100 pt-3.5">
+                <div className="mt-3.5 grid grid-cols-2 gap-2.5 border-t border-white/10 pt-3.5">
                   {[
-                    ['Titik Panas VIIRS', formatNumber(selectedDistrictRecord.hotspot_count), true, 'text-[#DC2626]'],
-                    ['Kepercayaan Tinggi', formatNumber(selectedDistrictRecord.high_confidence_count), true, 'text-[#EA580C]'],
-                    ['Kebasahan Tanah', `${formatDecimal(selectedDistrictRecord.GWETTOP, 2)} (${(selectedDistrictRecord.GWETTOP ?? 1) < 0.55 ? 'Kering' : 'Lembap'})`, false, 'text-[#0F172A]'],
-                    ['Suhu / Hujan', `${formatDecimal(selectedDistrictRecord.T2M_MAX, 1)} °C · ${formatDecimal(selectedDistrictRecord.rainfall_monthly_mm, 0)} mm`, false, 'text-[#0284C7]'],
+                    ['Titik Panas VIIRS', formatNumber(selectedDistrictRecord.hotspot_count), true, 'text-red-400'],
+                    ['Kepercayaan Tinggi', formatNumber(selectedDistrictRecord.high_confidence_count), true, 'text-orange-300'],
+                    ['Kebasahan Tanah', `${formatDecimal(selectedDistrictRecord.GWETTOP, 2)} (${(selectedDistrictRecord.GWETTOP ?? 1) < 0.55 ? 'Kering' : 'Lembap'})`, false, 'text-zinc-100'],
+                    ['Suhu / Hujan', `${formatDecimal(selectedDistrictRecord.T2M_MAX, 1)}°C · ${formatDecimal(selectedDistrictRecord.rainfall_monthly_mm, 0)}mm`, false, 'text-sky-300'],
                   ].map(([label, value, animateNum, toneClass]) => (
-                    <div key={label} className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-2.5">
-                      <p className="text-[11px] font-medium text-[#475569]">{label}</p>
-                      <p className={`mt-1 text-sm font-extrabold sm:text-base ${toneClass}`}>
+                    <div key={label} className="well-3d p-2.5">
+                      <p className="text-[10.5px] font-normal text-zinc-400">{label}</p>
+                      <p className={`mt-0.5 text-[13.5px] font-semibold ${toneClass}`}>
                         {animateNum ? <CountUpText value={value} /> : value}
                       </p>
                     </div>
                   ))}
                 </div>
 
-                <div className="mt-4 border-t border-slate-100 pt-3.5">
-                  <ContextualJourneyLinks
-                    compact
-                    keys={['climate', 'early-warning', 'vulnerability', 'mitigation']}
-                    title="Lanjutkan Analisis Wilayah Ini"
-                  />
-                </div>
+                <ContextualJourneyLinks
+                  compact
+                  keys={['climate', 'early-warning', 'mitigation']}
+                  title="Analisis Lanjutan"
+                />
               </>
             ) : (
-              <p className="mt-2.5 text-xs leading-relaxed text-[#475569]">
-                Klik wilayah mana pun pada peta atau klik titik api berkedip untuk membaca jumlah titik panas, kekeringan lahan, suhu, curah hujan, serta status risiko 2025.
+              <p className="mt-2 text-[12.5px] leading-relaxed text-zinc-400">
+                Klik petak wilayah pada peta untuk mengangkat poligon 3D dan meninjau indikator lahan serta cuaca.
               </p>
             )}
           </div>
         </div>
       </RevealSection>
 
-      {/* TABEL PERINGKAT 10 WILAYAH */}
       {districtRequest.loading ? (
         <TableSkeleton rows={6} />
       ) : (
-        <RevealSection className="card-3d-ceramic p-5 sm:p-6">
-          <div>
-            <h2 className="text-base font-bold text-[#0F172A] sm:text-lg">
-              10 Kabupaten/Kota dengan <HighlighterWipe tone="red">Titik Panas Tertinggi</HighlighterWipe>
-            </h2>
-            <p className="mt-0.5 text-xs text-[#475569]">
-              Periode {period}{province ? ` · ${province}` : ''} · Klik baris untuk menerbangkan peta ke lokasi tersebut
-            </p>
+        <RevealSection className="glass-bento p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-[16px] font-semibold tracking-[-0.015em] text-white">
+              10 Kabupaten/Kota <span className="title-accent-ember">Titik Panas Tertinggi</span> ({period})
+            </h3>
+            <span className="text-xs text-zinc-500">
+              Klik baris untuk fokus 3D di peta
+            </span>
           </div>
 
-          <div className="mt-4 overflow-x-auto">
-            <table className="w-full text-left text-xs sm:text-sm">
+          <div className="mt-3.5 overflow-x-auto">
+            <table className="w-full text-left text-[13px]">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-[#475569]">
-                  <th className="px-3 py-3">No</th>
-                  <th className="px-3 py-3">Kabupaten / Kota</th>
-                  <th className="px-3 py-3">Provinsi</th>
-                  <th className="px-3 py-3 text-right">Titik Panas</th>
-                  <th className="px-3 py-3 text-right">Kepercayaan Tinggi</th>
-                  <th className="px-3 py-3 text-right">Kebasahan Tanah</th>
-                  <th className="px-3 py-3 text-right">Curah Hujan</th>
+                <tr className="border-b border-white/10 bg-white/[0.03] text-xs font-medium text-zinc-400">
+                  <th className="px-3 py-2.5">No</th>
+                  <th className="px-3 py-2.5">Kabupaten / Kota</th>
+                  <th className="px-3 py-2.5">Provinsi</th>
+                  <th className="px-3 py-2.5 text-right">Titik Panas</th>
+                  <th className="px-3 py-2.5 text-right">Kepercayaan Tinggi</th>
+                  <th className="px-3 py-2.5 text-right">Kebasahan Tanah</th>
+                  <th className="px-3 py-2.5 text-right">Curah Hujan</th>
                 </tr>
               </thead>
 
@@ -553,31 +539,31 @@ export default function Geospatial({ embedded = false }) {
                     <tr
                       key={item.district_id}
                       onClick={() => selectDistrict(item)}
-                      className={`cursor-pointer border-b border-slate-100 transition-colors ${
-                        isSelected ? 'bg-[#FFF7ED]' : 'hover:bg-slate-50'
+                      className={`cursor-pointer border-b border-white/6 transition-colors ${
+                        isSelected ? 'bg-orange-500/15' : 'hover:bg-white/[0.04]'
                       }`}
                     >
-                      <td className="tabular-nums px-3 py-3 text-[#475569]">
+                      <td className="tabular-nums px-3 py-2.5 text-zinc-500">
                         {index + 1}
                       </td>
-                      <td className="px-3 py-3 font-semibold text-[#0F172A]">
+                      <td className="px-3 py-2.5 font-medium text-zinc-100">
                         {item.district_name}
                       </td>
-                      <td className="px-3 py-3 text-[#475569]">
+                      <td className="px-3 py-2.5 text-zinc-400">
                         {item.province_name || 'Tidak Tersedia'}
                       </td>
-                      <td className="tabular-nums px-3 py-3 text-right font-bold text-[#DC2626]">
+                      <td className="tabular-nums px-3 py-2.5 text-right font-semibold text-orange-400">
                         {formatNumber(item.hotspot_count)}
                       </td>
-                      <td className="tabular-nums px-3 py-3 text-right text-[#0F172A]">
+                      <td className="tabular-nums px-3 py-2.5 text-right text-zinc-200">
                         {formatNumber(item.high_confidence_count)}
                       </td>
-                      <td className="tabular-nums px-3 py-3 text-right font-medium text-[#EA580C]">
-                        {item.GWETTOP == null ? 'Tdk Tersedia' : formatDecimal(item.GWETTOP, 2)}
+                      <td className="tabular-nums px-3 py-2.5 text-right font-medium text-amber-300">
+                        {item.GWETTOP == null ? '—' : formatDecimal(item.GWETTOP, 2)}
                       </td>
-                      <td className="tabular-nums px-3 py-3 text-right font-medium text-[#0284C7]">
+                      <td className="tabular-nums px-3 py-2.5 text-right font-medium text-sky-300">
                         {item.rainfall_monthly_mm == null
-                          ? 'Tdk Tersedia'
+                          ? '—'
                           : `${formatDecimal(item.rainfall_monthly_mm, 0)} mm`}
                       </td>
                     </tr>
@@ -586,7 +572,7 @@ export default function Geospatial({ embedded = false }) {
 
                 {topDistricts.length === 0 && (
                   <tr>
-                    <td colSpan={7} className="p-8 text-center text-[#475569]">
+                    <td colSpan={7} className="p-8 text-center text-zinc-500">
                       Tidak ada wilayah dengan deteksi hotspot pada periode dan filter yang dipilih.
                     </td>
                   </tr>

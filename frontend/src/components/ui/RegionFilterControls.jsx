@@ -134,14 +134,14 @@ export default function RegionFilterControls({
     (showPriority && mitigationPriority !== 'All')
 
   return (
-    <div className="flex flex-wrap items-center gap-2.5">
+    <div className="flex w-full flex-wrap items-center gap-2.5 xl:flex-nowrap">
       {showYear &&
         (yearLocked2025 ? (
-          <div className="rounded-xl border border-slate-200 bg-[#ECFDF5]/65 px-3.5 py-2 text-xs">
-            <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#1B5E3F]">
+          <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-3.5 py-1.5 text-xs">
+            <span className="block text-[10px] font-medium uppercase tracking-wider text-emerald-300">
               Periode Uji
             </span>
-            <span className="font-semibold text-[#0F172A]">Tahun 2025</span>
+            <span className="font-medium text-white">Tahun 2025</span>
           </div>
         ) : (
           <FilterDropdown
@@ -149,7 +149,7 @@ export default function RegionFilterControls({
             value={year}
             options={yearOptions}
             onChange={(val) => setYear(Number(val))}
-            widthClass="min-w-[135px]"
+            widthClass="min-w-[130px]"
           />
         ))}
 
@@ -214,7 +214,7 @@ export default function RegionFilterControls({
             resetFilters()
             onResetExtra?.()
           }}
-          className="btn-3d-primary px-4 py-2.5 text-xs font-semibold"
+          className="btn-3d-primary ml-auto shrink-0 self-center px-4 py-2 text-xs font-medium"
         >
           Atur Ulang Filter
         </button>

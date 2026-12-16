@@ -2,22 +2,19 @@ import CountUpText from './CountUpText'
 
 const FEATURED_THEMES = {
   danger: {
-    border: 'border-[#DC2626]/25',
-    bg: 'bg-gradient-to-br from-[#FEF2F2] via-white to-[#FFF7ED]',
-    pill: 'bg-[#DC2626] text-white',
-    dot: '#DC2626',
+    wrap: 'glass-bento-ember',
+    pill: 'border border-red-400/35 bg-red-500/20 text-red-200',
+    dot: '#EF4444',
   },
   ember: {
-    border: 'border-[#EA580C]/25',
-    bg: 'bg-gradient-to-br from-[#FFF7ED] via-white to-[#FFFBEB]',
-    pill: 'bg-[#EA580C] text-white',
-    dot: '#EA580C',
+    wrap: 'glass-bento-ember',
+    pill: 'border border-orange-400/35 bg-orange-500/20 text-orange-200',
+    dot: '#F97316',
   },
   indigo: {
-    border: 'border-[#4F46E5]/25',
-    bg: 'bg-gradient-to-br from-[#EEF2FF] via-white to-[#F0F9FF]',
-    pill: 'bg-[#4F46E5] text-white',
-    dot: '#4F46E5',
+    wrap: 'glass-bento border-indigo-400/30',
+    pill: 'border border-indigo-400/35 bg-indigo-500/20 text-indigo-200',
+    dot: '#818CF8',
   },
 }
 
@@ -25,7 +22,7 @@ export default function StatCard({
   title,
   value,
   description,
-  accent = '#EA580C',
+  accent = '#F97316',
   badge,
   variant = 'default',
   featuredTone = 'ember',
@@ -36,34 +33,35 @@ export default function StatCard({
 
   return (
     <div
-      className={`flex h-full flex-col justify-between rounded-2xl border p-4 sm:p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${
-        isFeatured
-          ? `${theme.border} ${theme.bg} shadow-[0_10px_24px_-12px_rgba(234,88,12,0.22)]`
-          : 'border-slate-200 bg-white shadow-[0_8px_22px_-12px_rgba(15,23,42,0.08)]'
+      className={`flex h-full flex-col justify-between p-4 sm:p-5 transition-all duration-200 hover:-translate-y-0.5 ${
+        isFeatured ? theme.wrap : 'glass-bento hover:border-white/16'
       }`}
     >
       <div>
         <div className="flex items-center justify-between gap-2">
-          <p className="text-xs font-semibold text-[#475569] sm:text-[13px]">
+          <p className="text-[12.5px] font-medium text-zinc-400">
             {title}
           </p>
           <span
-            className="h-2.5 w-2.5 shrink-0 rounded-full"
-            style={{ backgroundColor: isFeatured ? theme.dot : accent }}
+            className="h-2 w-2 shrink-0 rounded-full"
+            style={{
+              backgroundColor: isFeatured ? theme.dot : accent,
+              boxShadow: `0 0 10px ${isFeatured ? theme.dot : accent}80`,
+            }}
             aria-hidden="true"
           />
         </div>
 
         <div className="mt-2.5 flex flex-wrap items-baseline gap-2">
-          <h3 className="text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-[28px]">
+          <h3 className="tabular-nums text-[26px] font-semibold tracking-[-0.03em] text-white sm:text-[30px]">
             <CountUpText value={value} />
           </h3>
           {badge && (
             <span
-              className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+              className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
                 isFeatured
                   ? theme.pill
-                  : 'border border-slate-200 bg-slate-50 text-[#0F172A]'
+                  : 'border border-white/10 bg-white/[0.06] text-zinc-300'
               }`}
             >
               {badge}
@@ -72,9 +70,9 @@ export default function StatCard({
         </div>
       </div>
 
-      <div className="mt-3.5">
+      <div className="mt-3">
         {typeof progress === 'number' && (
-          <div className="mb-2.5 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+          <div className="mb-2.5 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.07]">
             <div
               className="h-full rounded-full transition-all duration-700"
               style={{
@@ -86,7 +84,7 @@ export default function StatCard({
         )}
 
         {description && (
-          <p className="text-xs leading-relaxed text-[#475569]">
+          <p className="text-[12px] font-normal leading-relaxed text-zinc-400">
             {description}
           </p>
         )}

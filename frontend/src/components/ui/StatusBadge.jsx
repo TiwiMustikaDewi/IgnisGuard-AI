@@ -16,16 +16,16 @@ export default function StatusBadge({ value, variant = 'activity' }) {
 
   return (
     <span
-      className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold"
+      className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11.5px] font-medium"
       style={{
-        color,
-        borderColor: `${color}40`,
-        backgroundColor: `${color}12`,
+        color: '#F4F4F5',
+        borderColor: `${color}55`,
+        backgroundColor: `${color}22`,
       }}
     >
       <span
         className="h-1.5 w-1.5 rounded-full"
-        style={{ backgroundColor: color }}
+        style={{ backgroundColor: color, boxShadow: `0 0 8px ${color}` }}
         aria-hidden="true"
       />
       {label}

@@ -1,28 +1,29 @@
 @import "tailwindcss";
 
 @theme {
-  --color-background: #F8FAFC;
-  --color-surface: #FFFFFF;
-  --color-subtle: #F1F5F9;
-  --color-border: #E2E8F0;
-  --color-ink: #0F172A;
-  --color-muted: #475569;
-  --color-danger: #DC2626;
-  --color-ember: #EA580C;
-  --color-amber: #D97706;
-  --color-sky: #0284C7;
-  --color-indigo: #4F46E5;
-  --color-success: #16A34A;
+  --color-background: #07080C;
+  --color-surface: #11131A;
+  --color-subtle: #181B24;
+  --color-border: rgba(255, 255, 255, 0.09);
+  --color-ink: #F4F4F5;
+  --color-muted: #A1A1AA;
+  --color-danger: #EF4444;
+  --color-ember: #F97316;
+  --color-amber: #F59E0B;
+  --color-sky: #38BDF8;
+  --color-indigo: #818CF8;
+  --color-success: #22C55E;
 }
 
 :root {
-  font-family: 'Poppins', -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
-  color: #0F172A;
-  background: #F8FAFC;
+  font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #F4F4F5;
+  background: #07080C;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  color-scheme: light;
+  -moz-osx-font-smoothing: grayscale;
+  color-scheme: dark;
 }
 
 * {
@@ -37,14 +38,20 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background-color: #F8FAFC;
-  background-image:
-    radial-gradient(at 8% 0%, rgba(234, 88, 12, 0.045) 0px, transparent 38%),
-    radial-gradient(at 92% 0%, rgba(2, 132, 199, 0.045) 0px, transparent 38%),
-    linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 55%, #F1F5F9 100%);
-  background-attachment: fixed;
-  color: #0F172A;
-  font-family: 'Poppins', -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+  background-color: #120A0C;
+  color: #F4F4F5;
+  font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 13.5px;
+  font-weight: 400;
+  line-height: 1.55;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 #root {
@@ -64,148 +71,315 @@ button:disabled {
 }
 
 :focus-visible {
-  outline: 2px solid #EA580C;
+  outline: 2px solid #F97316;
   outline-offset: 2px;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+  font-family: 'Inter', 'Plus Jakarta Sans', sans-serif;
 }
 
 /* =========================================================
-   SISTEM KARTU BERSIH (CLEAN WHITE + KEDALAMAN HALUS + SIMBOL WARNA)
+   TIPOGRAFI TERKALIBRASI & AKSEN WARNA JUDUL (TANPA HIGHLIGHT BOX)
    ========================================================= */
 
+.title-accent-ember {
+  background: linear-gradient(120deg, #FB923C 0%, #F97316 48%, #EF4444 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.title-accent-danger {
+  background: linear-gradient(120deg, #F87171 0%, #FB923C 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.title-accent-sky {
+  background: linear-gradient(120deg, #38BDF8 0%, #818CF8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.title-accent-indigo {
+  background: linear-gradient(120deg, #A5B4FC 0%, #38BDF8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* =========================================================
+   DARK EMBER GLASSMORPHISM SURFACES
+   ========================================================= */
+
+.glass-navbar-shell {
+  background: linear-gradient(180deg, rgba(22, 16, 20, 0.72) 0%, rgba(14, 11, 15, 0.66) 100%);
+  backdrop-filter: blur(26px) saturate(170%);
+  -webkit-backdrop-filter: blur(26px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow:
+    0 16px 40px -12px rgba(0, 0, 0, 0.65),
+    0 1px 0 inset rgba(255, 255, 255, 0.12);
+}
+
+.glass-nav-capsule {
+  background: rgba(255, 255, 255, 0.045);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.32);
+}
+
+.glass-nav-pill-active {
+  background: linear-gradient(135deg, rgba(249, 115, 22, 0.28) 0%, rgba(220, 38, 38, 0.22) 100%);
+  color: #FFFFFF;
+  border: 1px solid rgba(251, 146, 60, 0.5);
+  box-shadow:
+    0 4px 16px -4px rgba(234, 88, 12, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.glass-bento,
 .card-3d-ceramic,
 .ios-card {
   border-radius: 20px;
-  border: 1px solid #E2E8F0;
-  background: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: linear-gradient(160deg, rgba(24, 18, 22, 0.58) 0%, rgba(14, 12, 17, 0.64) 100%);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
   box-shadow:
-    0 10px 26px -12px rgba(15, 23, 42, 0.09),
-    0 2px 6px -1px rgba(15, 23, 42, 0.04);
+    0 20px 44px -18px rgba(0, 0, 0, 0.65),
+    0 2px 8px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.10);
   transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+}
+
+.glass-bento-ember {
+  border-radius: 20px;
+  border: 1px solid rgba(251, 146, 60, 0.32);
+  background:
+    radial-gradient(120% 95% at 100% 0%, rgba(249, 115, 22, 0.22) 0%, transparent 58%),
+    radial-gradient(90% 80% at 0% 100%, rgba(220, 38, 38, 0.16) 0%, transparent 58%),
+    linear-gradient(160deg, rgba(28, 18, 20, 0.64) 0%, rgba(15, 12, 17, 0.70) 100%);
+  backdrop-filter: blur(24px) saturate(165%);
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
+  box-shadow:
+    0 20px 44px -16px rgba(0, 0, 0, 0.68),
+    0 0 28px -10px rgba(234, 88, 12, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.13);
 }
 
 .card-3d-interactive:hover {
   transform: translateY(-2px);
-  border-color: #CBD5E1;
-  box-shadow:
-    0 16px 32px -12px rgba(15, 23, 42, 0.12),
-    0 4px 10px -2px rgba(15, 23, 42, 0.05);
+  border-color: rgba(249, 115, 22, 0.3);
 }
 
-/* Panel Inspektor Gelap Kontras (Untuk menyorot detail wilayah terpilih secara tegas) */
-.card-3d-hero,
-.ios-hero-card {
-  position: relative;
-  border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background:
-    radial-gradient(circle at 92% 10%, rgba(234, 88, 12, 0.28) 0%, transparent 44%),
-    radial-gradient(circle at 8% 92%, rgba(2, 132, 199, 0.22) 0%, transparent 48%),
-    linear-gradient(145deg, #0F172A 0%, #1E293B 58%, #0F172A 100%);
-  box-shadow:
-    0 18px 36px -14px rgba(15, 23, 42, 0.32),
-    0 4px 10px -2px rgba(15, 23, 42, 0.12);
-}
-
-.well-3d {
-  border-radius: 16px;
-  border: 1px solid #E2E8F0;
-  background: #F8FAFC;
-  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
-}
-
+.well-3d,
 .well-3d-dark {
   border-radius: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(255, 255, 255, 0.035);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3);
 }
 
-/* Tombol Halus Bersih dengan Tekanan Taktil Ringan */
 .btn-3d-primary {
   border-radius: 9999px;
-  border: 1px solid #C2410C;
-  background: linear-gradient(180deg, #F97316 0%, #EA580C 100%);
+  border: 1px solid rgba(251, 146, 60, 0.5);
+  background: linear-gradient(135deg, #F97316 0%, #DC2626 100%);
   color: #FFFFFF;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.35),
-    0 4px 12px -3px rgba(234, 88, 12, 0.38);
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 6px 18px -4px rgba(234, 88, 12, 0.48);
   transition: transform 140ms ease, box-shadow 140ms ease, filter 140ms ease;
 }
 
 .btn-3d-primary:hover:not(:disabled) {
   transform: translateY(-1px);
-  filter: brightness(1.04);
-}
-
-.btn-3d-primary:active:not(:disabled) {
-  transform: translateY(1px);
+  filter: brightness(1.07);
 }
 
 .btn-3d-forest {
   border-radius: 9999px;
-  border: 1px solid #0F172A;
-  background: #0F172A;
+  border: 1px solid rgba(249, 115, 22, 0.4);
+  background: linear-gradient(135deg, rgba(249, 115, 22, 0.22) 0%, rgba(220, 38, 38, 0.16) 100%);
   color: #FFFFFF;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.2),
-    0 4px 12px -3px rgba(15, 23, 42, 0.3);
-  transition: transform 140ms ease, background 140ms ease;
+    inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    0 4px 14px -3px rgba(234, 88, 12, 0.28);
+  transition: transform 140ms ease, background 140ms ease, border-color 140ms ease;
 }
 
 .btn-3d-forest:hover:not(:disabled) {
-  background: #1E293B;
+  border-color: rgba(249, 115, 22, 0.65);
+  background: linear-gradient(135deg, rgba(249, 115, 22, 0.32) 0%, rgba(220, 38, 38, 0.24) 100%);
 }
 
 .btn-3d-pill {
   border-radius: 9999px;
-  border: 1px solid #E2E8F0;
-  background: #FFFFFF;
-  color: #0F172A;
-  box-shadow: 0 2px 6px -1px rgba(15, 23, 42, 0.05);
-  transition: transform 140ms ease, border-color 140ms ease, background 140ms ease, box-shadow 140ms ease;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.045);
+  color: #E4E4E7;
+  transition: transform 140ms ease, border-color 140ms ease, background 140ms ease, color 140ms ease;
 }
 
 .btn-3d-pill:hover:not(:disabled) {
   transform: translateY(-1px);
-  border-color: #CBD5E1;
-  background: #F8FAFC;
-  box-shadow: 0 6px 12px -3px rgba(15, 23, 42, 0.08);
-}
-
-.btn-3d-pill:active:not(:disabled) {
-  transform: translateY(1px);
+  border-color: rgba(249, 115, 22, 0.38);
+  background: rgba(255, 255, 255, 0.08);
+  color: #FFFFFF;
 }
 
 .map-console-frame {
   border-radius: 22px;
-  border: 1px solid #E2E8F0;
-  background: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: linear-gradient(160deg, rgba(18, 20, 29, 0.78) 0%, rgba(11, 13, 19, 0.84) 100%);
+  backdrop-filter: blur(22px);
   padding: 6px;
   box-shadow:
-    0 14px 32px -12px rgba(15, 23, 42, 0.1),
-    0 2px 6px -1px rgba(15, 23, 42, 0.04);
+    0 22px 48px -16px rgba(0, 0, 0, 0.75),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
 }
 
 .map-viewport-recessed {
   border-radius: 16px;
   overflow: hidden;
-  border: 1px solid #CBD5E1;
+  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 @keyframes pulse-led {
   0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.6; transform: scale(0.92); }
+  50% { opacity: 0.55; transform: scale(0.92); }
 }
 
 .led-live {
   animation: pulse-led 2.2s ease-in-out infinite;
 }
 
-/* Animasi Titik Api Menyala pada Peta Interaktif */
+/* =========================================================
+   ANIMASI 3D PETAK PETA TERPILIH & KARTU INFORMASI 3D (DARK GLASS)
+   ========================================================= */
+
+@keyframes tile-extrude-shadow-in {
+  0% {
+    opacity: 0;
+    transform: translate(0px, 0px);
+  }
+  100% {
+    opacity: 0.95;
+    transform: translate(5px, 8px);
+  }
+}
+
+@keyframes tile-lift-3d-in {
+  0% {
+    transform: translate(0px, 0px);
+    filter: drop-shadow(0 0 0 rgba(249, 115, 22, 0));
+  }
+  55% {
+    transform: translate(-5px, -8px);
+    filter: drop-shadow(0 14px 20px rgba(239, 68, 68, 0.55));
+  }
+  100% {
+    transform: translate(-3.5px, -6px);
+    filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.75)) drop-shadow(0 0 14px rgba(249, 115, 22, 0.55));
+  }
+}
+
+@keyframes tile-float-3d-loop {
+  0%, 100% {
+    transform: translate(-3.5px, -6px);
+  }
+  50% {
+    transform: translate(-4.5px, -8px);
+  }
+}
+
+.leaflet-pane.leaflet-selected-3d-extrude-pane svg path.polygon-3d-wall {
+  transform: translate(5px, 8px);
+  filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.85));
+  animation: tile-extrude-shadow-in 360ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  pointer-events: none;
+}
+
+.leaflet-pane.leaflet-selected-3d-top-pane svg path.polygon-3d-lifted {
+  transform: translate(-3.5px, -6px);
+  filter:
+    drop-shadow(0 12px 18px rgba(0, 0, 0, 0.75))
+    drop-shadow(0 0 14px rgba(249, 115, 22, 0.58));
+  animation:
+    tile-lift-3d-in 380ms cubic-bezier(0.22, 1, 0.36, 1) forwards,
+    tile-float-3d-loop 3.2s ease-in-out 380ms infinite;
+}
+
+.leaflet-pane.leaflet-hover-3d-pane svg path.polygon-3d-hover {
+  transform: translate(-2px, -3px);
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.65));
+  transition: transform 180ms ease, filter 180ms ease;
+  pointer-events: none;
+}
+
+@keyframes beacon-ring-3d {
+  0% {
+    transform: rotateX(55deg) scale(0.45);
+    opacity: 0.95;
+  }
+  100% {
+    transform: rotateX(55deg) scale(2.2);
+    opacity: 0;
+  }
+}
+
+@keyframes beacon-pin-bob {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+.selected-beacon-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 320px;
+  pointer-events: none;
+}
+
+.selected-beacon-ring {
+  position: absolute;
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  border: 2px solid #FB923C;
+  background: radial-gradient(circle, rgba(249, 115, 22, 0.4) 0%, transparent 72%);
+  animation: beacon-ring-3d 1.9s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.selected-beacon-ring-delayed {
+  animation-delay: 0.85s;
+  border-color: #EF4444;
+}
+
+.selected-beacon-pin {
+  position: relative;
+  z-index: 2;
+  width: 13px;
+  height: 13px;
+  border-radius: 9999px;
+  background: linear-gradient(145deg, #FB923C, #DC2626);
+  border: 2px solid #FFFFFF;
+  box-shadow:
+    0 6px 14px rgba(239, 68, 68, 0.65),
+    0 0 0 3px rgba(249, 115, 22, 0.3);
+  animation: beacon-pin-bob 1.8s ease-in-out infinite;
+}
+
 @keyframes fire-pulse-ring {
   0% {
     transform: scale(0.75);
@@ -242,7 +416,7 @@ button:disabled {
   position: absolute;
   inset: -4px;
   border-radius: 9999px;
-  background: radial-gradient(circle, rgba(239, 68, 68, 0.55) 0%, rgba(249, 115, 22, 0.15) 70%, transparent 100%);
+  background: radial-gradient(circle, rgba(239, 68, 68, 0.6) 0%, rgba(249, 115, 22, 0.2) 70%, transparent 100%);
   animation: fire-pulse-ring 2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
@@ -252,10 +426,9 @@ button:disabled {
   align-items: center;
   justify-content: center;
   animation: flame-flicker 1.4s ease-in-out infinite;
-  filter: drop-shadow(0 2px 6px rgba(220, 38, 38, 0.6));
+  filter: drop-shadow(0 2px 8px rgba(249, 115, 22, 0.75));
 }
 
-/* Hilangkan garis fokus hitam pada grafik SVG Recharts */
 .recharts-wrapper,
 .recharts-wrapper svg,
 .recharts-surface {
@@ -268,60 +441,224 @@ button:disabled {
 }
 
 ::-webkit-scrollbar-track {
-  background: #F1F5F9;
+  background: #0B0D13;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #CBD5E1;
+  background: #272B38;
   border-radius: 10px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #64748B;
+  background: #F97316;
 }
 
 ::selection {
-  background: #FDBA74;
-  color: #0F172A;
+  background: rgba(249, 115, 22, 0.35);
+  color: #FFFFFF;
 }
 
 .leaflet-container {
   width: 100%;
   height: 100%;
-  background: #F1F5F9;
-  font-family: 'Poppins', sans-serif;
+  background: #080B11 !important;
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
 }
 
-.leaflet-popup-content-wrapper,
-.leaflet-popup-tip {
-  background: rgba(255, 255, 255, 0.98);
+.leaflet-control-zoom a {
+  background: rgba(18, 21, 30, 0.88) !important;
+  color: #E4E4E7 !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
   backdrop-filter: blur(12px);
-  color: #0F172A;
-  border: 1px solid #E2E8F0;
-  border-radius: 14px;
-  box-shadow: 0 14px 28px rgba(15, 23, 42, 0.14);
+}
+
+.leaflet-control-zoom a:hover {
+  background: rgba(249, 115, 22, 0.25) !important;
+  color: #FFFFFF !important;
+}
+
+.leaflet-control-scale-line {
+  background: rgba(15, 18, 26, 0.78) !important;
+  border-color: rgba(255, 255, 255, 0.25) !important;
+  color: #D4D4D8 !important;
+}
+
+/* =========================================================
+   POPUP INFORMASI PETA 3D DARK GLASSMORPHISM
+   ========================================================= */
+
+@keyframes popup-3d-enter {
+  0% {
+    opacity: 0;
+    transform: perspective(760px) rotateX(18deg) translateY(14px) scale(0.91);
+  }
+  65% {
+    opacity: 1;
+    transform: perspective(760px) rotateX(-3deg) translateY(-2px) scale(1.015);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(760px) rotateX(0deg) translateY(0) scale(1);
+  }
+}
+
+.leaflet-popup {
+  margin-bottom: 22px !important;
+}
+
+.leaflet-popup-content-wrapper {
+  background: linear-gradient(155deg, rgba(20, 23, 33, 0.92) 0%, rgba(11, 13, 20, 0.94) 100%) !important;
+  backdrop-filter: blur(22px) saturate(170%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(170%) !important;
+  color: #F4F4F5 !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 18px !important;
+  padding: 0 !important;
+  box-shadow:
+    0 24px 48px -10px rgba(0, 0, 0, 0.78),
+    0 4px 18px -4px rgba(249, 115, 22, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+  transform-origin: bottom center;
+  animation: popup-3d-enter 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  overflow: hidden;
+}
+
+.leaflet-popup-tip {
+  background: rgba(15, 18, 26, 0.94) !important;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.6) !important;
 }
 
 .leaflet-popup-content {
-  margin: 12px 14px;
-  line-height: 1.5;
-  font-size: 12.5px;
+  margin: 0 !important;
+  width: 268px !important;
+  line-height: 1.45 !important;
+  font-size: 12px !important;
 }
 
-.leaflet-popup-content strong {
-  color: #0F172A;
+.leaflet-container a.leaflet-popup-close-button {
+  top: 10px !important;
+  right: 10px !important;
+  width: 24px !important;
+  height: 24px !important;
+  border-radius: 9999px !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #A1A1AA !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 15px !important;
+  font-weight: 500 !important;
+  padding: 0 !important;
+  transition: background 150ms ease, color 150ms ease !important;
+}
+
+.leaflet-container a.leaflet-popup-close-button:hover {
+  background: #F97316 !important;
+  color: #FFFFFF !important;
+}
+
+.popup-3d-card {
+  position: relative;
+  padding: 14px 15px 13px;
+}
+
+.popup-3d-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: linear-gradient(90deg, #F97316 0%, #EF4444 60%, #F59E0B 100%);
+}
+
+.popup-3d-header {
+  padding-right: 22px;
+  margin-bottom: 10px;
+}
+
+.popup-3d-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #FB923C;
+}
+
+.popup-3d-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #EF4444;
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.85);
+}
+
+.popup-3d-title {
   display: block;
-  font-size: 13.5px;
-  margin-bottom: 4px;
+  margin-top: 2px;
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: #FFFFFF;
 }
 
-.leaflet-popup-content p {
-  margin: 2px 0;
-  color: #475569;
+.popup-3d-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.popup-3d-cell {
+  border-radius: 10px;
+  padding: 6.5px 8.5px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.popup-3d-cell-wide {
+  grid-column: span 2 / span 2;
+}
+
+.popup-3d-cell-featured {
+  background: linear-gradient(135deg, rgba(249, 115, 22, 0.16) 0%, rgba(220, 38, 38, 0.14) 100%);
+  border-color: rgba(249, 115, 22, 0.35);
+}
+
+.popup-3d-label {
+  display: block;
+  font-size: 10px;
+  font-weight: 400;
+  color: #A1A1AA;
+}
+
+.popup-3d-val {
+  display: block;
+  margin-top: 1px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #F4F4F5;
+  font-variant-numeric: tabular-nums;
+}
+
+.popup-3d-cell-featured .popup-3d-val {
+  color: #FB923C;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.leaflet-tooltip {
+  background: rgba(15, 18, 26, 0.92) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 10px !important;
+  color: #F4F4F5 !important;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6) !important;
 }
 
 .leaflet-control-attribution {
-  background: rgba(255, 255, 255, 0.9) !important;
-  color: #475569 !important;
+  background: rgba(11, 13, 19, 0.8) !important;
+  color: #71717A !important;
   font-size: 10px !important;
+  border-radius: 8px 0 0 0;
 }

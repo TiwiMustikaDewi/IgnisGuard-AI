@@ -1,28 +1,49 @@
-import HighlighterWipe from './HighlighterWipe'
+const ACCENT_CLASSES = {
+  ember: 'title-accent-ember',
+  danger: 'title-accent-danger',
+  sky: 'title-accent-sky',
+  indigo: 'title-accent-indigo',
+}
 
 export default function PageHeader({
+  eyebrow,
   title,
+  accentText,
   highlightText,
+  accentTone = 'ember',
   description,
   tabs,
   children,
 }) {
+  const coloredPart = accentText || highlightText
+  const accentClass = ACCENT_CLASSES[accentTone] || ACCENT_CLASSES.ember
+
   return (
-    <section className="relative rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-6">
+    <div className="glass-bento relative p-5 sm:px-6">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="min-w-0">
-          <h1 className="text-xl font-extrabold tracking-tight text-[#0F172A] sm:text-2xl md:text-[26px] md:leading-snug">
-            {highlightText ? (
+          {eyebrow && (
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.08em] text-orange-400/90">
+              <span className="h-1.5 w-1.5 rounded-full bg-orange-400" />
+              {eyebrow}
+            </span>
+          )}
+          <h2
+            className={`${
+              eyebrow ? 'mt-1' : ''
+            } text-[20px] font-semibold tracking-[-0.02em] text-white sm:text-[23px]`}
+          >
+            {coloredPart ? (
               <>
                 {title}{' '}
-                <HighlighterWipe tone="amber">{highlightText}</HighlighterWipe>
+                <span className={accentClass}>{coloredPart}</span>
               </>
             ) : (
               title
             )}
-          </h1>
+          </h2>
           {description && (
-            <p className="mt-1.5 max-w-4xl text-xs leading-relaxed text-[#475569] sm:text-sm">
+            <p className="mt-1 max-w-3xl text-[13px] font-normal leading-relaxed text-zinc-400">
               {description}
             </p>
           )}
@@ -32,10 +53,10 @@ export default function PageHeader({
       </div>
 
       {children && (
-        <div className="mt-4 border-t border-slate-100 pt-4">
+        <div className="mt-4 border-t border-white/8 pt-4">
           {children}
         </div>
       )}
-    </section>
+    </div>
   )
 }

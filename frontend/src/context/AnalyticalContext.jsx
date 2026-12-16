@@ -1,6 +1,7 @@
-import { useCallback, useMemo } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { AnalyticalContext } from './analyticalStore'
+import { navigation, resolveSectionFromLocation } from '../constants/navigation'
 import useApi from '../hooks/useApi'
 
 const VALID_ACTIVITY = new Set(['All', 'Low', 'Moderate', 'High'])
@@ -62,6 +63,25 @@ export function AnalyticalProvider({ children }) {
   const [searchParams, setSearchParams] = useSearchParams()
   const navigate = useNavigate()
   const location = useLocation()
+
+  const initialRouteMeta = useMemo(
+    () => resolveSectionFromLocation(location.pathname, location.search),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  )
+
+  const [activeNavId, setActiveNavId] = useState(initialRouteMeta.navId)
+  const [sectionTabs, setSectionTabs] = useState(() => ({
+    'peta-iklim': initialRouteMeta.navId === 'peta-iklim' && initialRouteMeta.tab ? initialRouteMeta.tab : 'sebaran',
+    'prediksi-model': initialRouteMeta.navId === 'prediksi-model' && initialRouteMeta.tab ? initialRouteMeta.tab : 'peringatan',
+    'mitigasi-risiko': initialRouteMeta.navId === 'mitigasi-risiko' && initialRouteMeta.tab ? initialRouteMeta.tab : 'mitigasi',
+  }))
+  const [forceMountUpTo, setForceMountUpTo] = useState(() => {
+    const idx = navigation.findIndex((n) => n.id === initialRouteMeta.navId)
+    return Math.max(0, idx)
+  })
+
+  const programmaticScrollUntilRef = useRef(0)
 
   const districtsDirectory = useApi(
     '/api/geospatial/districts',
@@ -158,7 +178,7 @@ export function AnalyticalProvider({ children }) {
 
       const activeTab = searchParams.get('tab')
       const nextSp = buildSearchParams(merged, activeTab ? { tab: activeTab } : {})
-      setSearchParams(nextSp, { replace: false })
+      setSearchParams(nextSp, { replace: true })
     },
     [currentValues, districtLookup, searchParams, setSearchParams],
   )
@@ -219,45 +239,106 @@ export function AnalyticalProvider({ children }) {
   )
 
   const resetFilters = useCallback(() => {
-    const activeTab = searchParams.get('tab')
     const sp = new URLSearchParams()
-    if (activeTab) sp.set('tab', activeTab)
-    setSearchParams(sp, { replace: false })
-  }, [searchParams, setSearchParams])
+    setSearchParams(sp, { replace: true })
+  }, [setSearchParams])
+
+  const setSectionTab = useCallback((navId, tabId) => {
+    if (!navId || !tabId) return
+    setSectionTabs((prev) =>
+      prev[navId] === tabId ? prev : { ...prev, [navId]: tabId },
+    )
+  }, [])
+
+  const scrollToSection = useCallback((navId, tabOverride = null) => {
+    const navItem = navigation.find((item) => item.id === navId) || navigation[0]
+    const targetIdx = navigation.findIndex((item) => item.id === navItem.id)
+
+    setActiveNavId(navItem.id)
+    setForceMountUpTo((prev) => Math.max(prev, targetIdx))
+    if (tabOverride) {
+      setSectionTabs((prev) => ({ ...prev, [navItem.id]: tabOverride }))
+    }
+
+    programmaticScrollUntilRef.current = Date.now() + 850
+
+    const performScroll = () => {
+      if (navItem.id === 'ringkasan') {
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+        return
+      }
+      const el = document.getElementById(navItem.sectionId)
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      }
+    }
+
+    requestAnimationFrame(() => {
+      performScroll()
+      setTimeout(performScroll, 120)
+    })
+  }, [])
+
+  const reportScrollSpySection = useCallback((navId) => {
+    if (Date.now() < programmaticScrollUntilRef.current) return
+    setActiveNavId((prev) => (prev === navId ? prev : navId))
+  }, [])
+
+  // Sync direct browser back/forward (popstate) navigation to target section
+  useEffect(() => {
+    const onPopState = () => {
+      const meta = resolveSectionFromLocation(
+        window.location.pathname,
+        window.location.search,
+      )
+      if (meta.tab) {
+        setSectionTabs((prev) => ({ ...prev, [meta.navId]: meta.tab }))
+      }
+      if (window.location.pathname !== '/') {
+        const idx = navigation.findIndex((n) => n.id === meta.navId)
+        setForceMountUpTo((prev) => Math.max(prev, idx))
+        setActiveNavId(meta.navId)
+      }
+    }
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [])
 
   const navigateWithContext = useCallback(
     (targetPath, overrides = {}) => {
       const [basePath, rawQuery] = targetPath.split('?')
-      const extraParams = rawQuery
-        ? Object.fromEntries(new URLSearchParams(rawQuery).entries())
-        : {}
+      const meta = resolveSectionFromLocation(basePath, rawQuery || '')
+
       const merged = { ...currentValues, ...overrides }
       if ('province' in overrides && overrides.province && merged.districtId) {
-        const meta = districtLookup.get(String(merged.districtId))
+        const dMeta = districtLookup.get(String(merged.districtId))
         if (
-          meta?.province_name &&
-          meta.province_name.toLowerCase() !== overrides.province.toLowerCase()
+          dMeta?.province_name &&
+          dMeta.province_name.toLowerCase() !== overrides.province.toLowerCase()
         ) {
           merged.districtId = null
         }
       }
       if ('districtId' in overrides && overrides.districtId && merged.province) {
-        const meta = districtLookup.get(String(overrides.districtId))
+        const dMeta = districtLookup.get(String(overrides.districtId))
         if (
-          meta?.province_name &&
-          meta.province_name.toLowerCase() !== merged.province.toLowerCase()
+          dMeta?.province_name &&
+          dMeta.province_name.toLowerCase() !== merged.province.toLowerCase()
         ) {
           merged.province = null
         }
       }
-      const nextSp = buildSearchParams(merged, extraParams)
+
+      const nextSp = buildSearchParams(merged)
       const qs = nextSp.toString()
-      navigate(qs ? `${basePath}?${qs}` : basePath)
+      const cleanPath = location.pathname === '/' ? '/' : basePath
+      navigate(qs ? `${cleanPath}?${qs}` : cleanPath, { replace: true })
+
+      scrollToSection(meta.navId, meta.tab)
     },
-    [currentValues, districtLookup, navigate],
+    [currentValues, districtLookup, location.pathname, navigate, scrollToSection],
   )
 
-  // Context query string without page-local 'tab' for top navigation links
   const contextSearchString = useMemo(() => {
     const sp = buildSearchParams(currentValues)
     const qs = sp.toString()
@@ -280,6 +361,12 @@ export function AnalyticalProvider({ children }) {
       districtsLoading: districtsDirectory.loading,
       contextSearchString,
       currentPath: location.pathname,
+      activeNavId,
+      sectionTabs,
+      forceMountUpTo,
+      setSectionTab,
+      scrollToSection,
+      reportScrollSpySection,
       setYear,
       setMonth,
       setProvince,
@@ -305,6 +392,12 @@ export function AnalyticalProvider({ children }) {
       districtsDirectory.loading,
       contextSearchString,
       location.pathname,
+      activeNavId,
+      sectionTabs,
+      forceMountUpTo,
+      setSectionTab,
+      scrollToSection,
+      reportScrollSpySection,
       setYear,
       setMonth,
       setProvince,

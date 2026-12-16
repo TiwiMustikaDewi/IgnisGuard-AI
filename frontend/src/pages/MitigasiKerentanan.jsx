@@ -1,5 +1,6 @@
 import { useSearchParams } from 'react-router-dom'
 import PageHeader from '../components/ui/PageHeader'
+import useAnalyticalContext from '../hooks/useAnalyticalContext'
 import Mitigation from './Mitigation'
 import Vulnerability from './Vulnerability'
 
@@ -8,39 +9,45 @@ const TABS = [
   { id: 'kerentanan', label: 'Kerentanan Penduduk' },
 ]
 
-export default function MitigasiKerentanan({ defaultTab = 'mitigasi' }) {
+export default function MitigasiKerentanan({ defaultTab = 'mitigasi', connected = false }) {
   const [searchParams, setSearchParams] = useSearchParams()
+  const { sectionTabs, setSectionTab } = useAnalyticalContext()
+
   const rawTab = searchParams.get('tab')
-  const activeTab =
-    rawTab === 'kerentanan' || rawTab === 'mitigasi' ? rawTab : defaultTab
+  const activeTab = connected
+    ? sectionTabs['mitigasi-risiko'] || defaultTab
+    : rawTab === 'kerentanan' || rawTab === 'mitigasi'
+      ? rawTab
+      : defaultTab
 
   const handleSelectTab = (nextTab) => {
-    const next = new URLSearchParams(searchParams)
-    if (nextTab === 'mitigasi') {
-      next.delete('tab')
-    } else {
-      next.set('tab', nextTab)
+    setSectionTab('mitigasi-risiko', nextTab)
+    if (!connected) {
+      const next = new URLSearchParams(searchParams)
+      if (nextTab === 'mitigasi') next.delete('tab')
+      else next.set('tab', nextTab)
+      setSearchParams(next, { replace: true })
     }
-    setSearchParams(next, { replace: true })
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <PageHeader
-        eyebrow="Modul 04 · Kerentanan & Mitigasi"
+        eyebrow="04 · Dampak Demografi & Solusi"
         title={
           activeTab === 'kerentanan'
-            ? 'Kerentanan Penduduk'
-            : 'Prioritas & Rekomendasi'
+            ? 'Profil Demografi'
+            : 'Matriks Keputusan &'
         }
-        highlightText={activeTab === 'kerentanan' ? 'Usia Rentan' : 'Mitigasi Wilayah'}
+        accentText={activeTab === 'kerentanan' ? 'Warga Usia Rentan' : 'Prioritas Mitigasi'}
+        accentTone="danger"
         description={
           activeTab === 'kerentanan'
-            ? 'Analisis jumlah anak (0–14 tahun) dan lansia (65+ tahun) BPS 2025 menurut kelas prediksi aktivitas hotspot sebagai indikator proksi paparan wilayah.'
-            : 'Menggabungkan hasil prediksi aktivitas hotspot 2025 dengan tertil demografi penduduk rentan untuk menetapkan prioritas mitigasi dan laporan CSV.'
+            ? 'Pemetaan populasi anak (0–14 thn) & lansia (65+ thn) BPS 2025 pada wilayah berprediksi aktivitas tinggi.'
+            : 'Integrasi skor bahaya AI dan tertil demografi rentan menjadi rekomendasi aksi lapangan serta laporan CSV.'
         }
         tabs={
-          <div className="well-3d inline-flex gap-1.5 p-1">
+          <div className="glass-nav-capsule inline-flex gap-1 rounded-full p-1">
             {TABS.map((tab) => {
               const isActive = activeTab === tab.id
               return (
@@ -48,10 +55,10 @@ export default function MitigasiKerentanan({ defaultTab = 'mitigasi' }) {
                   key={tab.id}
                   type="button"
                   onClick={() => handleSelectTab(tab.id)}
-                  className={`rounded-full px-4 py-2 text-xs font-bold transition-all ${
+                  className={`rounded-full px-4 py-1.5 text-[12.5px] transition-all ${
                     isActive
-                      ? 'bg-[#0F172A] text-white shadow-xs'
-                      : 'text-[#475569] hover:bg-white hover:text-[#0F172A]'
+                      ? 'glass-nav-pill-active font-semibold text-white'
+                      : 'font-medium text-zinc-400 hover:bg-white/[0.06] hover:text-zinc-100'
                   }`}
                 >
                   {tab.label}
@@ -63,9 +70,9 @@ export default function MitigasiKerentanan({ defaultTab = 'mitigasi' }) {
       />
 
       {activeTab === 'kerentanan' ? (
-        <Vulnerability embedded />
+        <Vulnerability embedded hideFilterBar={connected} />
       ) : (
-        <Mitigation embedded />
+        <Mitigation embedded hideFilterBar={connected} />
       )}
     </div>
   )

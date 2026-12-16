@@ -7,7 +7,7 @@ export default function SpatialRadarGauge({
   valueText = '0%',
   sublabel = '',
   tone = 'ember',
-  surface = 'light',
+  surface = 'dark',
   size = 148,
 }) {
   const uid = useId().replace(/:/g, '')
@@ -44,7 +44,7 @@ export default function SpatialRadarGauge({
     indigo: { start: '#818CF8', mid: '#4F46E5', end: '#4338CA', glow: 'rgba(79, 70, 229, 0.25)' },
   }
   const palette = paletteMap[tone] || paletteMap.ember
-  const isDark = surface === 'dark'
+  const isDark = surface !== 'force-light'
 
   return (
     <div

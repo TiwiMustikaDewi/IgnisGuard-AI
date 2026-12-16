@@ -1,5 +1,6 @@
 import { useSearchParams } from 'react-router-dom'
 import PageHeader from '../components/ui/PageHeader'
+import useAnalyticalContext from '../hooks/useAnalyticalContext'
 import EarlyWarning from './EarlyWarning'
 import ModelPerformance from './ModelPerformance'
 
@@ -8,39 +9,45 @@ const TABS = [
   { id: 'evaluasi', label: 'Evaluasi Model AI' },
 ]
 
-export default function PrediksiModel({ defaultTab = 'peringatan' }) {
+export default function PrediksiModel({ defaultTab = 'peringatan', connected = false }) {
   const [searchParams, setSearchParams] = useSearchParams()
+  const { sectionTabs, setSectionTab } = useAnalyticalContext()
+
   const rawTab = searchParams.get('tab')
-  const activeTab =
-    rawTab === 'evaluasi' || rawTab === 'peringatan' ? rawTab : defaultTab
+  const activeTab = connected
+    ? sectionTabs['prediksi-model'] || defaultTab
+    : rawTab === 'evaluasi' || rawTab === 'peringatan'
+      ? rawTab
+      : defaultTab
 
   const handleSelectTab = (nextTab) => {
-    const next = new URLSearchParams(searchParams)
-    if (nextTab === 'peringatan') {
-      next.delete('tab')
-    } else {
-      next.set('tab', nextTab)
+    setSectionTab('prediksi-model', nextTab)
+    if (!connected) {
+      const next = new URLSearchParams(searchParams)
+      if (nextTab === 'peringatan') next.delete('tab')
+      else next.set('tab', nextTab)
+      setSearchParams(next, { replace: true })
     }
-    setSearchParams(next, { replace: true })
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <PageHeader
-        eyebrow="Modul 03 · Prediksi & Evaluasi Model AI"
+        eyebrow="03 · Kecerdasan Buatan & Evaluasi"
         title={
           activeTab === 'evaluasi'
             ? 'Performa & Transparansi'
-            : 'Prediksi Aktivitas Hotspot'
+            : 'Peringatan Dini Hotspot'
         }
-        highlightText={activeTab === 'evaluasi' ? 'Model AI 2025' : 'Bulanan 2025'}
+        accentText={activeTab === 'evaluasi' ? 'Model XGBoost' : '2 Bulan Lebih Awal'}
+        accentTone="indigo"
         description={
           activeTab === 'evaluasi'
-            ? 'Evaluasi lengkap keandalan model XGBoost terhadap pembanding historis, matriks klasifikasi, kurva ROC/Presisi-Daya Tangkap, dan fitur paling berpengaruh pada data uji 2025.'
-            : 'Hasil klasifikasi historis aktivitas titik panas bulanan oleh XGBoost (ambang kelas Tinggi 0,30) pada data uji terpisah tahun 2025.'
+            ? 'Uji validasi XGBoost terhadap 3 baseline, matriks klasifikasi, kurva ROC/PR, dan kontribusi 15 fitur utama.'
+            : 'Klasifikasi risiko bulanan XGBoost (ambang Tinggi 0,30) beserta komparasi aktual vs prediksi di 7 gugus pulau.'
         }
         tabs={
-          <div className="well-3d inline-flex gap-1.5 p-1">
+          <div className="glass-nav-capsule inline-flex gap-1 rounded-full p-1">
             {TABS.map((tab) => {
               const isActive = activeTab === tab.id
               return (
@@ -48,10 +55,10 @@ export default function PrediksiModel({ defaultTab = 'peringatan' }) {
                   key={tab.id}
                   type="button"
                   onClick={() => handleSelectTab(tab.id)}
-                  className={`rounded-full px-4 py-2 text-xs font-bold transition-all ${
+                  className={`rounded-full px-4 py-1.5 text-[12.5px] transition-all ${
                     isActive
-                      ? 'bg-[#0F172A] text-white shadow-xs'
-                      : 'text-[#475569] hover:bg-white hover:text-[#0F172A]'
+                      ? 'glass-nav-pill-active font-semibold text-white'
+                      : 'font-medium text-zinc-400 hover:bg-white/[0.06] hover:text-zinc-100'
                   }`}
                 >
                   {tab.label}
@@ -65,7 +72,7 @@ export default function PrediksiModel({ defaultTab = 'peringatan' }) {
       {activeTab === 'evaluasi' ? (
         <ModelPerformance embedded />
       ) : (
-        <EarlyWarning embedded />
+        <EarlyWarning embedded hideFilterBar={connected} />
       )}
     </div>
   )

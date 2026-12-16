@@ -11,7 +11,6 @@ import {
 import PageHeader from '../components/ui/PageHeader'
 import StatCard from '../components/ui/StatCard'
 import CountUpText from '../components/ui/CountUpText'
-import HighlighterWipe from '../components/ui/HighlighterWipe'
 import RevealSection from '../components/ui/RevealSection'
 import ErrorState from '../components/ui/ErrorState'
 import StatusBadge from '../components/ui/StatusBadge'
@@ -41,13 +40,21 @@ import {
 } from '../utils/formatters'
 
 const TOOLTIP = {
-  backgroundColor: 'rgba(255,255,255,0.96)',
-  border: '1px solid #E2E8F0',
-  borderRadius: '14px',
-  color: '#0F172A',
+  backgroundColor: 'rgba(15, 18, 26, 0.95)',
+  border: '1px solid rgba(255, 255, 255, 0.14)',
+  borderRadius: '12px',
+  color: '#F4F4F5',
 }
 
-export default function Mitigation({ embedded = false }) {
+const PRIORITY_PILLS = [
+  { value: 'All', label: 'Semua Prioritas' },
+  { value: 'Critical', label: 'Kritis' },
+  { value: 'High', label: 'Tinggi' },
+  { value: 'Moderate', label: 'Sedang' },
+  { value: 'Low', label: 'Rendah' },
+]
+
+export default function Mitigation({ embedded = false, hideFilterBar = false }) {
   const {
     effectivePredictionMonth: activeMonth,
     mitigationPriority,
@@ -191,9 +198,34 @@ export default function Mitigation({ embedded = false }) {
   }
 
   return (
-    <div className="space-y-6">
-      {embedded ? (
-        <div className="ios-card p-4">
+    <div className="space-y-5">
+      {hideFilterBar ? (
+        <div className="glass-bento flex flex-wrap items-center justify-between gap-2.5 px-4 py-3">
+          <span className="text-xs text-zinc-400">
+            Evaluasi Bulan: <strong className="font-semibold text-white">{formatMonth(activeMonth)} 2025</strong>
+          </span>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {PRIORITY_PILLS.map((pill) => {
+              const active = mitigationPriority === pill.value
+              return (
+                <button
+                  key={pill.value}
+                  type="button"
+                  onClick={() => setMitigationPriority(pill.value)}
+                  className={`rounded-full px-3 py-1 text-xs font-medium transition-all ${
+                    active
+                      ? 'glass-nav-pill-active font-semibold text-white'
+                      : 'border border-white/10 bg-white/[0.04] text-zinc-400 hover:text-zinc-100'
+                  }`}
+                >
+                  {pill.label}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      ) : embedded ? (
+        <div className="glass-bento p-4">
           <RegionFilterControls
             showYear
             yearLocked2025
@@ -208,8 +240,9 @@ export default function Mitigation({ embedded = false }) {
         <PageHeader
           eyebrow="07 · Dukungan Keputusan Mitigasi"
           title="Prioritas & Rekomendasi"
-          highlightText="Mitigasi Wilayah"
-          description="Memadukan hasil prediksi aktivitas hotspot tahun 2025 dan tingkat kerentanan penduduk rentan menjadi klasifikasi prioritas tindakan mitigasi."
+          accentText="Mitigasi Wilayah"
+          accentTone="danger"
+          description="Memadukan prediksi aktivitas hotspot 2025 dan tingkat kerentanan penduduk menjadi prioritas tindakan."
         >
           <RegionFilterControls
             showYear
@@ -223,14 +256,6 @@ export default function Mitigation({ embedded = false }) {
         </PageHeader>
       )}
 
-      <div className="border-l-4 border-[#DC2626] pl-3.5 py-0.5">
-        <p className="text-xs leading-relaxed text-[#475569]">
-          <strong className="text-[#0F172A]">Artinya ({formatMonth(activeMonth)} 2025):</strong>{' '}
-          Menggabungkan bahaya api AI + kerentanan warga untuk menentukan prioritas tindakan. Wilayah prediksi Tinggi dengan anak/lansia banyak masuk prioritas <strong className="text-[#DC2626]">Kritis</strong> (perencanaan riset, bukan perintah darurat resmi).
-        </p>
-      </div>
-
-      {/* KARTU KPI PRIORITAS */}
       {summary.loading ? (
         <KpiGridSkeleton count={4} />
       ) : summary.error ? (
@@ -251,46 +276,44 @@ export default function Mitigation({ embedded = false }) {
             title="Prioritas Tinggi"
             value={formatNumber(data.high_priority)}
             description="Verifikasi titik panas prioritas"
-            accent="#EA580C"
+            accent="#F97316"
           />
           <StatCard
             title="Prioritas Sedang"
             value={formatNumber(data.moderate_priority)}
             description="Peningkatan kesiapsiagaan"
-            accent="#D97706"
+            accent="#F59E0B"
           />
           <StatCard
             title="Prioritas Rendah"
             value={formatNumber(data.low_priority)}
             badge={
               data.unavailable_priority > 0
-                ? `${data.unavailable_priority} Tanpa Data BPS`
+                ? `${data.unavailable_priority} Non-BPS`
                 : undefined
             }
-            description="Pemantauan rutin"
-            accent="#16A34A"
+            description="Pemantauan rutin berkala"
+            accent="#22C55E"
           />
         </RevealSection>
       ) : null}
 
-      {/* SPLIT COMMAND LAYOUT: SEBARAN & POPULASI KIRI + PETA PRIORITAS KANAN */}
-      <RevealSection stagger={0.08} className="grid items-start gap-6 xl:grid-cols-12">
-        <div className="space-y-5 xl:col-span-4">
+      <RevealSection stagger={0.08} className="grid items-start gap-5 xl:grid-cols-12">
+        <div className="space-y-4 xl:col-span-4">
           {summary.loading || distribution.loading ? (
             <PanelSkeleton height={340} />
           ) : data ? (
             <>
-              <div className="card-3d-ceramic min-w-0 p-5">
-                <h2 className="text-base font-bold text-[#0F172A]">
-                  Sebaran <HighlighterWipe tone="red">Prioritas Mitigasi</HighlighterWipe>
-                </h2>
-                <p className="mt-0.5 text-xs text-[#475569]">
-                  Total <CountUpText value={formatNumber(data.total_features)} /> wilayah pada cakupan aktif
+              <div className="glass-bento min-w-0 p-5">
+                <h3 className="text-[15.5px] font-semibold text-white">
+                  Sebaran <span className="title-accent-ember">Prioritas Mitigasi</span>
+                </h3>
+                <p className="mt-0.5 text-xs text-zinc-400">
+                  Total <CountUpText value={formatNumber(data.total_features)} /> wilayah cakupan aktif
                 </p>
 
-                {/* Batang Proporsi Warna Simbolik + Donut Ring ber-Label Tengah */}
                 {data.total_features > 0 && (
-                  <div className="mt-3 flex h-3 w-full overflow-hidden rounded-full bg-slate-100">
+                  <div className="mt-3 flex h-2.5 w-full overflow-hidden rounded-full bg-white/[0.07]">
                     {distributionData.map((item) => {
                       const pct = (item.district_count / data.total_features) * 100
                       if (pct <= 0) return null
@@ -336,16 +359,16 @@ export default function Mitigation({ embedded = false }) {
                     </PieChart>
                   </ResponsiveContainer>
                   <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-                    <span className="text-xl font-extrabold text-[#0F172A]">
+                    <span className="tabular-nums text-xl font-semibold text-white">
                       <CountUpText value={formatNumber(data.total_features)} />
                     </span>
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-[#475569]">
+                    <span className="text-[10px] font-medium uppercase tracking-wider text-zinc-400">
                       Wilayah
                     </span>
                   </div>
                 </div>
 
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   {distributionData.map((item) => {
                     const pct =
                       data.total_features > 0
@@ -354,10 +377,10 @@ export default function Mitigation({ embedded = false }) {
                     return (
                       <div
                         key={item.priority}
-                        className="flex items-center justify-between border-b border-slate-100 py-1.5 last:border-b-0"
+                        className="flex items-center justify-between border-b border-white/6 py-1.5 last:border-b-0"
                       >
                         <StatusBadge value={item.priority} variant="priority" />
-                        <span className="tabular-nums text-xs font-bold text-[#0F172A]">
+                        <span className="tabular-nums text-xs font-medium text-zinc-200">
                           {formatNumber(item.district_count)} ({pct.toFixed(1).replace('.', ',')}%)
                         </span>
                       </div>
@@ -366,44 +389,29 @@ export default function Mitigation({ embedded = false }) {
                 </div>
               </div>
 
-              <div className="ios-card min-w-0 p-5">
-                <h2 className="text-base font-bold text-[#0F172A]">
-                  Penduduk pada Prioritas Tinggi &amp; Kritis
-                </h2>
+              <div className="glass-bento min-w-0 p-5">
+                <h3 className="text-[15.5px] font-semibold text-white">
+                  Populasi Wilayah Tinggi &amp; Kritis
+                </h3>
 
-                <div className="mt-4 grid grid-cols-2 gap-2.5">
+                <div className="mt-3.5 grid grid-cols-2 gap-2.5">
                   {[
-                    ['Total (Kritis)', data.critical_population, '#DC2626'],
-                    [
-                      'Rentan (Kritis)',
-                      data.critical_vulnerable_population,
-                      '#DC2626',
-                    ],
-                    ['Total (Tinggi/Kritis)', data.priority_population, '#EA580C'],
-                    [
-                      'Rentan (Tinggi/Kritis)',
-                      data.priority_vulnerable_population,
-                      '#EA580C',
-                    ],
-                  ].map(([label, value, color]) => (
-                    <div
-                      key={label}
-                      className="rounded-2xl border border-slate-200/70 bg-slate-50/80 p-3"
-                    >
-                      <p className="text-[11px] font-medium text-[#475569]">{label}</p>
-                      <p className="mt-1 text-lg font-bold" style={{ color }}>
+                    ['Total (Kritis)', data.critical_population, 'text-red-400'],
+                    ['Rentan (Kritis)', data.critical_vulnerable_population, 'text-red-300'],
+                    ['Total (Tinggi/Kritis)', data.priority_population, 'text-orange-400'],
+                    ['Rentan (Tinggi/Kritis)', data.priority_vulnerable_population, 'text-orange-300'],
+                  ].map(([label, value, colorCls]) => (
+                    <div key={label} className="well-3d p-3">
+                      <p className="text-[11px] text-zinc-400">{label}</p>
+                      <p className={`tabular-nums mt-1 text-lg font-semibold ${colorCls}`}>
                         <CountUpText value={formatCompact(value)} />
                       </p>
-                      <p className="tabular-nums text-[10px] text-[#475569]">
+                      <p className="tabular-nums text-[10px] text-zinc-500">
                         {formatNumber(value)} jiwa
                       </p>
                     </div>
                   ))}
                 </div>
-
-                <p className="mt-3 text-[11px] leading-relaxed text-[#475569]">
-                  Angka penduduk adalah proksi demografi wilayah administratif, bukan jumlah warga terpapar asap langsung.
-                </p>
               </div>
             </>
           ) : null}
@@ -435,34 +443,34 @@ export default function Mitigation({ embedded = false }) {
         </div>
       </RevealSection>
 
-      {/* REKOMENDASI WILAYAH TERPILIH (BERSIH PUTIH) */}
-      <RevealSection className="card-3d-ceramic border-t-4 border-t-[#DC2626] p-6 text-[#0F172A]">
+      {/* REKOMENDASI WILAYAH TERPILIH */}
+      <RevealSection className="glass-bento-ember p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#DC2626]">
+            <p className="text-[10.5px] font-medium uppercase tracking-[0.07em] text-orange-400">
               Rekomendasi Mitigasi Wilayah
             </p>
-            <h2 className="mt-1 text-lg font-bold text-[#0F172A]">
+            <h3 className="mt-0.5 text-[17px] font-semibold text-white">
               {selectedDistrictRecord
                 ? selectedDistrictRecord.district_name
                 : 'Klik Peta atau Daftar Prioritas'}
-            </h2>
+            </h3>
           </div>
           {districtId && (
             <button
               type="button"
               onClick={() => selectDistrict(null)}
-              className="rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-semibold text-[#475569] hover:text-[#0F172A]"
+              className="btn-3d-pill px-3.5 py-1.5 text-xs font-medium"
             >
-              Hapus Pilihan Wilayah
+              Reset Pilihan
             </button>
           )}
         </div>
 
         {selectedDistrictRecord ? (
           <>
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-              <p className="text-xs text-[#475569] sm:text-sm">
+            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-xs text-zinc-400">
                 {selectedDistrictRecord.province_name || 'Data populasi BPS tidak tersedia'} ·{' '}
                 {formatMonth(activeMonth)} 2025
               </p>
@@ -474,63 +482,55 @@ export default function Mitigation({ embedded = false }) {
 
             <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
               {[
-                ['Prediksi Aktivitas', formatActivityLabel(selectedDistrictRecord.predicted_label), 'text-[#EA580C]'],
+                ['Prediksi Aktivitas', formatActivityLabel(selectedDistrictRecord.predicted_label), 'text-orange-300'],
                 [
                   'Skor Kelas Tinggi',
                   selectedDistrictRecord.probability_high == null
                     ? 'Tidak Tersedia'
                     : formatPercent(selectedDistrictRecord.probability_high),
-                  'text-[#DC2626]',
+                  'text-red-400',
                 ],
-                ['Kelas Demografi', formatActivityLabel(selectedDistrictRecord.demographic_class), 'text-[#4F46E5]'],
+                ['Kelas Demografi', formatActivityLabel(selectedDistrictRecord.demographic_class), 'text-indigo-300'],
                 [
                   'Penduduk Rentan',
                   selectedDistrictRecord.vulnerable_population == null
                     ? 'Tidak Tersedia'
                     : formatNumber(selectedDistrictRecord.vulnerable_population),
-                  'text-[#0F172A]',
+                  'text-white',
                 ],
               ].map(([label, value, toneCls]) => (
-                <div
-                  key={label}
-                  className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5"
-                >
-                  <p className="text-xs font-medium text-[#475569]">{label}</p>
-                  <p className={`mt-1.5 text-xl font-extrabold ${toneCls}`}>
+                <div key={label} className="well-3d p-3.5">
+                  <p className="text-xs text-zinc-400">{label}</p>
+                  <p className={`mt-1.5 text-xl font-semibold ${toneCls}`}>
                     <CountUpText value={value} />
                   </p>
                 </div>
               ))}
             </div>
 
-            <div className="mt-5 rounded-xl border border-[#FDBA74] bg-[#FFF7ED] p-5 text-[#0F172A]">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-[#C2410C]">
-                Tindakan yang Disarankan
+            <div className="mt-4 rounded-xl border border-orange-500/30 bg-orange-500/10 p-4 sm:p-5">
+              <p className="text-[10.5px] font-medium uppercase tracking-wider text-orange-300">
+                Tindakan yang Disarankan · Urgensi: {selectedDistrictRecord.urgency}
               </p>
-              <h3 className="mt-1 text-lg font-bold text-[#0F172A]">
+              <h4 className="mt-1 text-[16px] font-semibold text-white">
                 {selectedDistrictRecord.recommended_action}
-              </h3>
-              <p className="mt-1 text-xs font-semibold text-[#C2410C]">
-                Tingkat Urgensi: {selectedDistrictRecord.urgency}
-              </p>
-              <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm text-[#334155]">
+              </h4>
+              <ul className="mt-2.5 list-disc space-y-1.5 pl-5 text-[13px] text-zinc-300">
                 {(selectedDistrictRecord.recommendations || []).map((item, idx) => (
                   <li key={idx}>{item}</li>
                 ))}
               </ul>
             </div>
 
-            <div className="mt-4 border-t border-slate-100 pt-4">
-              <ContextualJourneyLinks
-                compact
-                keys={['early-warning', 'vulnerability', 'climate', 'geospatial']}
-                title="Tinjau Kembali Bukti Pendukung Wilayah Ini"
-              />
-            </div>
+            <ContextualJourneyLinks
+              compact
+              keys={['early-warning', 'vulnerability', 'climate', 'geospatial']}
+              title="Tinjau Bukti Pendukung Wilayah Ini"
+            />
           </>
         ) : (
-          <p className="mt-2.5 text-sm text-[#475569]">
-            Klik salah satu wilayah di peta atau baris pada tabel peringkat prioritas di bawah untuk menampilkan langkah mitigasi yang disarankan.
+          <p className="mt-2 text-[13px] text-zinc-400">
+            Klik wilayah di peta atau baris pada tabel peringkat di bawah untuk menampilkan langkah mitigasi spesifik.
           </p>
         )}
       </RevealSection>
@@ -541,14 +541,14 @@ export default function Mitigation({ embedded = false }) {
       ) : districts.error ? (
         <ErrorState message={districts.error} onRetry={districts.refetch} />
       ) : (
-        <RevealSection className="card-3d-ceramic p-6">
+        <RevealSection className="glass-bento p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h2 className="text-lg font-bold text-[#0F172A]">
-                Daftar Peringkat <HighlighterWipe tone="amber">Prioritas Wilayah</HighlighterWipe>
-              </h2>
-              <p className="mt-0.5 text-xs text-[#475569]">
-                Maksimal 50 wilayah sesuai filter aktif · Diurutkan dari prioritas tertinggi, skor kelas Tinggi, dan penduduk rentan
+              <h3 className="text-[17px] font-semibold text-white">
+                Daftar Peringkat <span className="title-accent-ember">Prioritas Wilayah</span>
+              </h3>
+              <p className="mt-0.5 text-xs text-zinc-400">
+                Maksimal 50 wilayah sesuai filter aktif · Diurutkan dari prioritas tertinggi dan populasi rentan
               </p>
             </div>
 
@@ -556,17 +556,17 @@ export default function Mitigation({ embedded = false }) {
               type="button"
               onClick={exportCSV}
               disabled={!districts.data?.length}
-              className="btn-3d-primary inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold disabled:opacity-40"
+              className="btn-3d-primary inline-flex items-center gap-2 px-4 py-2 text-xs font-medium disabled:opacity-40"
             >
-              <Download size={15} />
+              <Download size={14} />
               Unduh CSV ({districts.data?.length || 0} baris)
             </button>
           </div>
 
-          <div className="mt-5 overflow-x-auto">
-            <table className="w-full text-left text-sm">
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full text-left text-[13px]">
               <thead>
-                <tr className="border-b border-slate-200/80 bg-slate-50/80 text-xs font-semibold text-[#475569]">
+                <tr className="border-b border-white/10 bg-white/[0.03] text-xs font-medium text-zinc-400">
                   {[
                     'No',
                     'Kabupaten / Kota',
@@ -587,21 +587,21 @@ export default function Mitigation({ embedded = false }) {
                     <tr
                       key={item.district_id}
                       onClick={() => selectDistrict(item)}
-                      className={`cursor-pointer border-b border-slate-100 transition-colors ${
-                        isSelected ? 'bg-[#FFF7ED]' : 'hover:bg-slate-50/80'
+                      className={`cursor-pointer border-b border-white/6 transition-colors ${
+                        isSelected ? 'bg-orange-500/15' : 'hover:bg-white/[0.04]'
                       }`}
                     >
-                      <td className="tabular-nums p-3 text-[#475569]">{index + 1}</td>
-                      <td className="p-3 font-semibold text-[#0F172A]">
+                      <td className="tabular-nums p-3 text-zinc-500">{index + 1}</td>
+                      <td className="p-3 font-medium text-zinc-100">
                         {item.district_name}
                       </td>
-                      <td className="p-3 text-[#475569]">
+                      <td className="p-3 text-zinc-400">
                         {item.province_name || 'Tidak Tersedia'}
                       </td>
                       <td className="p-3">
                         <StatusBadge value={item.predicted_label} variant="activity" />
                       </td>
-                      <td className="tabular-nums p-3 text-[#0F172A]">
+                      <td className="tabular-nums p-3 text-zinc-200">
                         {item.vulnerable_population == null
                           ? 'Tidak Tersedia'
                           : formatNumber(item.vulnerable_population)}
@@ -612,7 +612,7 @@ export default function Mitigation({ embedded = false }) {
                           variant="priority"
                         />
                       </td>
-                      <td className="p-3 text-xs text-[#475569]">
+                      <td className="p-3 text-xs text-zinc-400">
                         {item.recommended_action}
                       </td>
                     </tr>
@@ -621,7 +621,7 @@ export default function Mitigation({ embedded = false }) {
 
                 {!districts.data?.length && (
                   <tr>
-                    <td colSpan={7} className="p-8 text-center text-[#475569]">
+                    <td colSpan={7} className="p-8 text-center text-zinc-500">
                       Tidak ada wilayah yang cocok dengan filter aktif.
                     </td>
                   </tr>
@@ -632,16 +632,16 @@ export default function Mitigation({ embedded = false }) {
         </RevealSection>
       )}
 
-      {/* MATRIKS KEPUTUSAN INTERAKTIF & PANDUAN TINDAKAN (RAPAT TANPA RUANG KOSONG) */}
-      <RevealSection stagger={0.08} className="grid items-start gap-6 xl:grid-cols-2">
-        <div className="space-y-6">
-          <div className="card-3d-ceramic p-6">
+      {/* MATRIKS KEPUTUSAN INTERAKTIF & PANDUAN TINDAKAN */}
+      <RevealSection stagger={0.08} className="grid items-start gap-5 xl:grid-cols-2">
+        <div className="space-y-5">
+          <div className="glass-bento p-5 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="text-lg font-bold text-[#0F172A]">
+                <h3 className="text-[16.5px] font-semibold text-white">
                   Matriks Keputusan Mitigasi Interaktif
-                </h2>
-                <p className="mt-0.5 text-xs text-[#475569]">
+                </h3>
+                <p className="mt-0.5 text-xs text-zinc-400">
                   Prediksi Aktivitas Hotspot × Tertil Demografi · Klik sel untuk memfilter prioritas
                 </p>
               </div>
@@ -649,22 +649,22 @@ export default function Mitigation({ embedded = false }) {
                 <button
                   type="button"
                   onClick={() => setMitigationPriority('All')}
-                  className="btn-3d-pill px-3 py-1 text-xs font-semibold"
+                  className="btn-3d-pill px-3 py-1 text-xs font-medium"
                 >
                   Tampilkan Semua
                 </button>
               )}
             </div>
 
-            <div className="mt-5 overflow-x-auto">
+            <div className="mt-4 overflow-x-auto">
               <table className="w-full border-separate border-spacing-2 text-center">
                 <thead>
                   <tr>
-                    <th className="p-2 text-xs font-semibold text-[#475569]">
+                    <th className="p-2 text-xs font-medium text-zinc-400">
                       Aktivitas \ Demografi
                     </th>
                     {['Low', 'Moderate', 'High'].map((item) => (
-                      <th key={item} className="p-2 text-xs font-semibold text-[#475569]">
+                      <th key={item} className="p-2 text-xs font-medium text-zinc-400">
                         {formatActivityLabel(item)}
                       </th>
                     ))}
@@ -673,7 +673,7 @@ export default function Mitigation({ embedded = false }) {
                 <tbody>
                   {['High', 'Moderate', 'Low'].map((activity) => (
                     <tr key={activity}>
-                      <th className="p-2 text-sm font-bold text-[#0F172A]">
+                      <th className="p-2 text-xs font-medium text-zinc-200">
                         {formatActivityLabel(activity)}
                       </th>
                       {['Low', 'Moderate', 'High'].map((demographic) => {
@@ -695,13 +695,13 @@ export default function Mitigation({ embedded = false }) {
                                 )
                               }
                             }}
-                            className={`h-14 cursor-pointer rounded-2xl text-sm font-bold transition-transform hover:scale-[1.03] ${
-                              isActiveFilter ? 'ring-2 ring-[#0F172A] ring-offset-2' : ''
+                            className={`h-13 cursor-pointer rounded-xl text-[13px] font-semibold transition-transform hover:scale-[1.03] ${
+                              isActiveFilter ? 'ring-2 ring-orange-400' : ''
                             }`}
                             style={{
-                              backgroundColor: `${c}1D`,
-                              color: c,
-                              border: `1px solid ${c}4D`,
+                              backgroundColor: `${c}28`,
+                              color: '#FFFFFF',
+                              border: `1px solid ${c}60`,
                             }}
                           >
                             {formatPriorityLabel(result)}
@@ -715,27 +715,27 @@ export default function Mitigation({ embedded = false }) {
             </div>
 
             {thresholds && (
-              <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50/80 p-4">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#475569]">
+              <div className="well-3d mt-4 p-4">
+                <p className="text-[10.5px] font-medium uppercase tracking-wider text-zinc-400">
                   Ambang Tertil Nasional Penduduk Rentan (514 Kab/Kota)
                 </p>
-                <div className="mt-3 grid gap-3 text-xs sm:grid-cols-3">
+                <div className="mt-2.5 grid gap-3 text-xs sm:grid-cols-3">
                   <div>
-                    <span className="font-bold text-[#16A34A]">Rendah</span>
-                    <p className="tabular-nums mt-1 font-semibold text-[#0F172A]">
+                    <span className="font-medium text-emerald-400">Rendah</span>
+                    <p className="tabular-nums mt-0.5 font-medium text-zinc-200">
                       ≤ {formatNumber(thresholds.low_threshold)} jiwa
                     </p>
                   </div>
                   <div>
-                    <span className="font-bold text-[#D97706]">Sedang</span>
-                    <p className="tabular-nums mt-1 font-semibold text-[#0F172A]">
+                    <span className="font-medium text-amber-400">Sedang</span>
+                    <p className="tabular-nums mt-0.5 font-medium text-zinc-200">
                       {formatNumber(thresholds.low_threshold)} –{' '}
                       {formatNumber(thresholds.high_threshold)} jiwa
                     </p>
                   </div>
                   <div>
-                    <span className="font-bold text-[#DC2626]">Tinggi</span>
-                    <p className="tabular-nums mt-1 font-semibold text-[#0F172A]">
+                    <span className="font-medium text-red-400">Tinggi</span>
+                    <p className="tabular-nums mt-0.5 font-medium text-zinc-200">
                       &gt; {formatNumber(thresholds.high_threshold)} jiwa
                     </p>
                   </div>
@@ -744,63 +744,39 @@ export default function Mitigation({ embedded = false }) {
             )}
           </div>
 
-          {data && (
-            <>
-              <div className="card-3d-ceramic p-6">
-                <h2 className="text-lg font-bold text-[#0F172A]">
-                  Cakupan Data Mitigasi
-                </h2>
-                <div className="mt-4 grid gap-3 sm:grid-cols-3">
-                  {[
-                    ['Total Fitur Wilayah', data.total_features],
-                    ['Terpadankan BPS', data.matched_districts],
-                    ['Tanpa Data BPS', data.unavailable_priority],
-                  ].map(([label, value]) => (
-                    <div key={label} className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                      <p className="text-xs text-[#475569]">{label}</p>
-                      <p className="mt-1.5 text-2xl font-extrabold text-[#0F172A]">
-                        <CountUpText value={formatNumber(value)} />
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="rounded-2xl border border-[#FDE68A] bg-[#FFFBEB] p-6">
-                <h2 className="text-lg font-bold text-[#0F172A]">
-                  Batasan Pendukung Keputusan
-                </h2>
-                <p className="mt-2.5 text-xs leading-relaxed text-[#78350F]">
-                  Prioritas mitigasi merupakan hasil aturan heuristik yang menggabungkan evaluasi historis 2025 dengan jumlah penduduk rentan. Matriks ini belum divalidasi sebagai indeks risiko resmi penanggulangan bencana dan wajib diverifikasi bersama kondisi lapangan setempat.
-                </p>
-              </div>
-            </>
-          )}
+          <div className="glass-bento border-amber-500/25 p-5">
+            <h4 className="text-sm font-semibold text-amber-300">
+              Batasan Pendukung Keputusan
+            </h4>
+            <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">
+              Prioritas mitigasi merupakan heuristik analitik yang menggabungkan evaluasi historis 2025 dengan jumlah penduduk rentan BPS 2025 untuk perencanaan riset, serta wajib diverifikasi dengan kondisi lapangan setempat.
+            </p>
+          </div>
         </div>
 
-        <div className="card-3d-ceramic p-6">
-          <h2 className="text-lg font-bold text-[#0F172A]">
+        <div className="glass-bento p-5 sm:p-6">
+          <h3 className="text-[16.5px] font-semibold text-white">
             Panduan Tindakan Per Kategori Prioritas
-          </h2>
+          </h3>
 
-          <div className="mt-5 grid gap-3">
+          <div className="mt-4 grid gap-3">
             {(recommendations.data || []).map((item) => (
               <div
                 key={item.priority}
-                className="rounded-2xl border border-slate-200/80 bg-slate-50/80 p-4"
+                className="well-3d p-4"
               >
                 <div className="flex items-center justify-between gap-2">
                   <StatusBadge value={item.priority} variant="priority" />
-                  <span className="text-xs font-medium text-[#475569]">
+                  <span className="text-xs text-zinc-400">
                     Urgensi: {item.urgency}
                   </span>
                 </div>
-                <h3 className="mt-2.5 text-sm font-bold text-[#0F172A]">
+                <h4 className="mt-2 text-[14px] font-semibold text-white">
                   {item.action}
-                </h3>
-                <ul className="mt-2 list-disc space-y-1 pl-5 text-xs leading-relaxed text-[#475569]">
-                  {(item.recommendations || []).map((rec, idx) => (
-                    <li key={idx}>{rec}</li>
+                </h4>
+                <ul className="mt-2 list-disc space-y-1 pl-5 text-xs leading-relaxed text-zinc-400">
+                  {(item.steps || item.recommendations || []).map((step, sIdx) => (
+                    <li key={sIdx}>{step}</li>
                   ))}
                 </ul>
               </div>

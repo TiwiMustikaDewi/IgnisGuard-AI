@@ -9,13 +9,13 @@ import {
 } from '../../utils/formatters'
 
 const HOTSPOT_LEGEND = [
-  { label: 'Tidak ada deteksi (0)', color: '#E2E8F0' },
-  { label: '1–10 titik panas', color: '#FDE047' },
-  { label: '11–50 titik panas', color: '#FB923C' },
-  { label: '51–100 titik panas', color: '#EA580C' },
-  { label: '101–500 titik panas', color: '#DC2626' },
-  { label: 'Di atas 500 titik panas', color: '#7F1D1D' },
-  { label: 'Arsip tidak tersedia', color: '#94A3B8' },
+  { label: '0 deteksi', color: '#1D2434' },
+  { label: '1–10 titik', color: '#FBBF24' },
+  { label: '11–50 titik', color: '#FB923C' },
+  { label: '51–100 titik', color: '#EA580C' },
+  { label: '101–500 titik', color: '#DC2626' },
+  { label: '> 500 titik', color: '#991B1B' },
+  { label: 'Tidak tersedia', color: '#334155' },
 ]
 
 const DROUGHT_LEGEND = [
@@ -51,13 +51,13 @@ const PREDICTION_LEGEND = [
 ]
 
 function getHotspotColor(value) {
-  if (value == null) return '#94A3B8'
-  if (value === 0) return '#E2E8F0'
-  if (value <= 10) return '#FDE047'
+  if (value == null) return '#334155'
+  if (value === 0) return '#1D2434'
+  if (value <= 10) return '#FBBF24'
   if (value <= 50) return '#FB923C'
   if (value <= 100) return '#EA580C'
   if (value <= 500) return '#DC2626'
-  return '#7F1D1D'
+  return '#991B1B'
 }
 
 function getDroughtColor(wetness) {
@@ -202,11 +202,11 @@ const HotspotMap = memo(function HotspotMap({
 
       return {
         fillColor,
-        color: isDryOverlay ? '#7F1D1D' : isLowRainOverlay ? '#B45309' : '#64748B',
-        weight: emphasizeBorder ? 1.8 : 0.6,
+        color: isDryOverlay ? '#F87171' : isLowRainOverlay ? '#FBBF24' : '#334155',
+        weight: emphasizeBorder ? 1.6 : 0.65,
         dashArray: isLowRainOverlay && !isDryOverlay ? '3 3' : undefined,
-        opacity: visible ? (emphasizeBorder ? 0.95 : 0.75) : 0.2,
-        fillOpacity: visible ? 0.86 : 0.14,
+        opacity: visible ? (emphasizeBorder ? 0.95 : 0.72) : 0.18,
+        fillOpacity: visible ? 0.88 : 0.12,
       }
     },
     [provinceFilter, layerMode, highlightDrySoil, highlightLowRain],

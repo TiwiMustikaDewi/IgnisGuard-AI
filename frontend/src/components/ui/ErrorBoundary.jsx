@@ -20,15 +20,15 @@ export default class ErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="ios-card flex min-h-60 flex-col items-center justify-center gap-3 border border-[#FCA5A5] p-6 text-center">
-          <h3 className="text-base font-semibold text-[#0F172A]">
+        <div className="glass-bento flex min-h-60 flex-col items-center justify-center gap-3 border border-red-500/30 p-6 text-center">
+          <h3 className="text-[15.5px] font-semibold text-white">
             {this.props.title || 'Gagal menampilkan halaman'}
           </h3>
-          <p className="max-w-md text-sm text-[#475569]">{this.state.message}</p>
+          <p className="max-w-md text-[13px] text-zinc-400">{this.state.message}</p>
           <button
             type="button"
             onClick={this.handleReset}
-            className="mt-2 rounded-full bg-[#1B5E3F] px-5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#143326]"
+            className="btn-3d-primary mt-2 px-5 py-2 text-xs font-medium"
           >
             Muat Ulang Panel
           </button>

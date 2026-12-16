@@ -1,6 +1,15 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { MapContainer, GeoJSON, Marker, ScaleControl, Tooltip as LeafletTooltip, useMap } from 'react-leaflet'
+import {
+  MapContainer,
+  GeoJSON,
+  Marker,
+  ScaleControl,
+  Tooltip as LeafletTooltip,
+  useMap,
+} from 'react-leaflet'
 import L from 'leaflet'
+import { RotateCcw, Sparkles, X } from 'lucide-react'
+import Tilt3DCard from '../ui/Tilt3DCard'
 
 const FIRE_ICON_CACHE = {}
 
@@ -29,6 +38,19 @@ function getFireDivIcon(sizePx, severe) {
   return icon
 }
 
+const SELECTED_BEACON_ICON = L.divIcon({
+  className: '',
+  html: `
+    <div class="selected-beacon-wrap" style="width:40px;height:40px;">
+      <span class="selected-beacon-ring"></span>
+      <span class="selected-beacon-ring selected-beacon-ring-delayed"></span>
+      <span class="selected-beacon-pin"></span>
+    </div>
+  `,
+  iconSize: [40, 40],
+  iconAnchor: [20, 20],
+})
+
 const INDONESIA_CENTER = [-2.5, 118]
 const INDONESIA_ZOOM = 5
 
@@ -37,30 +59,48 @@ function MapResetControl({ triggerReset }) {
 
   useEffect(() => {
     if (triggerReset > 0) {
-      map.setView(INDONESIA_CENTER, INDONESIA_ZOOM, { animate: true })
+      map.closePopup()
+      map.flyTo(INDONESIA_CENTER, INDONESIA_ZOOM, { duration: 0.75 })
     }
   }, [map, triggerReset])
 
   return null
 }
 
-function MapFlyToDistrict({ selectedDistrictMeta }) {
+function MapFlyToDistrict({ selectedDistrictMeta, selectedFeature }) {
   const map = useMap()
 
   useEffect(() => {
+    if (selectedFeature) {
+      try {
+        const tempLayer = L.geoJSON(selectedFeature)
+        const bounds = tempLayer.getBounds()
+        if (bounds.isValid()) {
+          map.flyToBounds(bounds.pad(0.85), {
+            maxZoom: 8,
+            duration: 0.75,
+          })
+          return
+        }
+      } catch {
+        // Fallback ke koordinat titik tengah
+      }
+    }
+
     if (
       selectedDistrictMeta?.latitude != null &&
       selectedDistrictMeta?.longitude != null
     ) {
       const currentZoom = map.getZoom()
-      map.setView(
+      map.flyTo(
         [selectedDistrictMeta.latitude, selectedDistrictMeta.longitude],
         Math.max(currentZoom, 7),
-        { animate: true },
+        { duration: 0.75 },
       )
     }
   }, [
     map,
+    selectedFeature,
     selectedDistrictMeta?.district_id,
     selectedDistrictMeta?.latitude,
     selectedDistrictMeta?.longitude,
@@ -69,19 +109,210 @@ function MapFlyToDistrict({ selectedDistrictMeta }) {
   return null
 }
 
+/**
+ * Merender lapisan SVG 3D khusus untuk petak peta (polygon) terpilih & di-hover:
+ * - Dinding bayangan ekstrusi 3D di bawah
+ * - Lempeng wilayah terangkat 3D dengan pendar cahaya di atas
+ * - Beacon radar 3D berdenyut di titik pusat wilayah
+ */
+function SelectedFeature3DLayer({
+  selectedFeature,
+  hoveredFeature,
+  getFeatureStyle,
+}) {
+  const map = useMap()
+  const extrudeRendererRef = useRef(null)
+  const topRendererRef = useRef(null)
+  const hoverRendererRef = useRef(null)
+
+  useEffect(() => {
+    if (!map.getPane('selected-3d-extrude')) {
+      const extrudePane = map.createPane('selected-3d-extrude')
+      extrudePane.style.zIndex = '455'
+      extrudePane.style.pointerEvents = 'none'
+    }
+    if (!map.getPane('selected-3d-top')) {
+      const topPane = map.createPane('selected-3d-top')
+      topPane.style.zIndex = '465'
+      topPane.style.pointerEvents = 'none'
+    }
+    if (!map.getPane('hover-3d')) {
+      const hoverPane = map.createPane('hover-3d')
+      hoverPane.style.zIndex = '450'
+      hoverPane.style.pointerEvents = 'none'
+    }
+
+    if (!extrudeRendererRef.current) {
+      extrudeRendererRef.current = L.svg({ pane: 'selected-3d-extrude', padding: 0.5 })
+    }
+    if (!topRendererRef.current) {
+      topRendererRef.current = L.svg({ pane: 'selected-3d-top', padding: 0.5 })
+    }
+    if (!hoverRendererRef.current) {
+      hoverRendererRef.current = L.svg({ pane: 'hover-3d', padding: 0.5 })
+    }
+  }, [map])
+
+  // Efek 3D Hover ringan
+  useEffect(() => {
+    if (!hoveredFeature || !hoverRendererRef.current) return undefined
+    const selectedId = String(
+      selectedFeature?.properties?.district_id ??
+        selectedFeature?.properties?.shapeID ??
+        '',
+    )
+    const hoveredId = String(
+      hoveredFeature?.properties?.district_id ??
+        hoveredFeature?.properties?.shapeID ??
+        '',
+    )
+    if (selectedId && selectedId === hoveredId) return undefined
+
+    const base = getFeatureStyle(hoveredFeature)
+    const hoverLayer = L.geoJSON(hoveredFeature, {
+      pane: 'hover-3d',
+      renderer: hoverRendererRef.current,
+      interactive: false,
+      style: {
+        fillColor: base.fillColor || '#FB923C',
+        fillOpacity: 0.96,
+        color: '#FDBA74',
+        weight: 2,
+        opacity: 1,
+        className: 'polygon-3d-hover',
+      },
+    }).addTo(map)
+
+    return () => {
+      map.removeLayer(hoverLayer)
+    }
+  }, [map, hoveredFeature, selectedFeature, getFeatureStyle])
+
+  // Efek 3D Extrusion + Lifted Tile + Radar Beacon pada wilayah terpilih
+  useEffect(() => {
+    if (!selectedFeature || !extrudeRendererRef.current || !topRendererRef.current) {
+      return undefined
+    }
+
+    const base = getFeatureStyle(selectedFeature)
+    const fill =
+      base.fillColor && base.fillColor !== '#1D2434' && base.fillColor !== '#E2E8F0'
+        ? base.fillColor
+        : '#F97316'
+
+    const wallLayer = L.geoJSON(selectedFeature, {
+      pane: 'selected-3d-extrude',
+      renderer: extrudeRendererRef.current,
+      interactive: false,
+      style: {
+        fillColor: '#04060A',
+        fillOpacity: 0.92,
+        color: '#9A3412',
+        weight: 3.5,
+        opacity: 0.92,
+        className: 'polygon-3d-wall',
+      },
+    }).addTo(map)
+
+    const topLayer = L.geoJSON(selectedFeature, {
+      pane: 'selected-3d-top',
+      renderer: topRendererRef.current,
+      interactive: false,
+      style: {
+        fillColor: fill,
+        fillOpacity: 0.98,
+        color: '#FFEDD5',
+        weight: 2.4,
+        opacity: 1,
+        className: 'polygon-3d-lifted',
+      },
+    }).addTo(map)
+
+    let beaconMarker = null
+    const props = selectedFeature.properties || {}
+    let centerLatLng = null
+    if (props.latitude != null && props.longitude != null) {
+      centerLatLng = L.latLng(props.latitude, props.longitude)
+    } else {
+      const b = topLayer.getBounds()
+      if (b.isValid()) centerLatLng = b.getCenter()
+    }
+
+    if (centerLatLng) {
+      beaconMarker = L.marker(centerLatLng, {
+        icon: SELECTED_BEACON_ICON,
+        interactive: false,
+        keyboard: false,
+      }).addTo(map)
+    }
+
+    return () => {
+      map.removeLayer(wallLayer)
+      map.removeLayer(topLayer)
+      if (beaconMarker) map.removeLayer(beaconMarker)
+    }
+  }, [map, selectedFeature, getFeatureStyle])
+
+  return null
+}
+
 function buildPopupElement(title, fields) {
-  const popup = document.createElement('div')
+  const card = document.createElement('div')
+  card.className = 'popup-3d-card'
+
+  const provinceEntry = fields.find(([label]) => label.toLowerCase() === 'provinsi')
+  const metricEntries = fields.filter(([label]) => label.toLowerCase() !== 'provinsi')
+
+  const header = document.createElement('div')
+  header.className = 'popup-3d-header'
+
+  const eyebrow = document.createElement('span')
+  eyebrow.className = 'popup-3d-eyebrow'
+  const dot = document.createElement('span')
+  dot.className = 'popup-3d-dot'
+  eyebrow.appendChild(dot)
+  const provSpan = document.createElement('span')
+  provSpan.textContent = provinceEntry?.[1] || 'Wilayah Nusantara'
+  eyebrow.appendChild(provSpan)
+  header.appendChild(eyebrow)
+
   const heading = document.createElement('strong')
+  heading.className = 'popup-3d-title'
   heading.textContent = title || 'Wilayah Tidak Diketahui'
-  popup.appendChild(heading)
+  header.appendChild(heading)
 
-  for (const [label, value] of fields) {
-    const paragraph = document.createElement('p')
-    paragraph.textContent = `${label}: ${value ?? 'Tidak Tersedia'}`
-    popup.appendChild(paragraph)
-  }
+  card.appendChild(header)
 
-  return popup
+  const grid = document.createElement('div')
+  grid.className = 'popup-3d-grid'
+
+  metricEntries.forEach(([label, value], idx) => {
+    const cell = document.createElement('div')
+    const valStr = String(value ?? 'Tidak Tersedia')
+    const isLong = valStr.length > 18 || label.length > 18
+    const isPrimary =
+      idx === 1 ||
+      label.toLowerCase().includes('titik panas') ||
+      label.toLowerCase().includes('prediksi') ||
+      label.toLowerCase().includes('prioritas')
+
+    cell.className = `popup-3d-cell${isLong ? ' popup-3d-cell-wide' : ''}${isPrimary ? ' popup-3d-cell-featured' : ''}`
+
+    const lbl = document.createElement('span')
+    lbl.className = 'popup-3d-label'
+    lbl.textContent = label
+
+    const val = document.createElement('span')
+    val.className = 'popup-3d-val'
+    val.textContent = valStr
+
+    cell.appendChild(lbl)
+    cell.appendChild(val)
+    grid.appendChild(cell)
+  })
+
+  card.appendChild(grid)
+  return card
 }
 
 const ChoroplethMap = memo(function ChoroplethMap({
@@ -99,13 +330,14 @@ const ChoroplethMap = memo(function ChoroplethMap({
   selectedDistrictMeta,
   onSelect,
   isRefreshing = false,
-  heightClass = 'h-[340px] sm:h-[440px] lg:h-[560px]',
+  heightClass = 'h-[340px] sm:h-[440px] lg:h-[540px]',
   toolbar = null,
   fireMarkers = [],
   compact = false,
 }) {
   const geoJsonRef = useRef(null)
   const [resetSeq, setResetSeq] = useState(0)
+  const [hoveredFeature, setHoveredFeature] = useState(null)
 
   const normalizedMarkers = useMemo(
     () =>
@@ -115,21 +347,49 @@ const ChoroplethMap = memo(function ChoroplethMap({
     [fireMarkers],
   )
 
+  const selectedFeature = useMemo(() => {
+    if (!selectedDistrictId || !data?.features?.length) return null
+    return (
+      data.features.find((f) => {
+        const fid = String(
+          f?.properties?.district_id ?? f?.properties?.shapeID ?? '',
+        )
+        return fid === String(selectedDistrictId)
+      }) || null
+    )
+  }, [data, selectedDistrictId])
+
+  const selectedHudFields = useMemo(() => {
+    if (!selectedFeature?.properties) return []
+    return getPopupFields(selectedFeature.properties).slice(0, 4)
+  }, [selectedFeature, getPopupFields])
+
   const computeStyle = useCallback(
     (feature) => {
       const base = getFeatureStyle(feature)
+      if (!selectedDistrictId) return base
+
       const fid = String(
         feature?.properties?.district_id ?? feature?.properties?.shapeID ?? '',
       )
-      const isSelected = Boolean(selectedDistrictId && fid === String(selectedDistrictId))
-      if (!isSelected) return base
+      const isSelected = fid === String(selectedDistrictId)
+      if (isSelected) {
+        // Petak asli di bawah diredupkan karena petak 3D terangkat dirender di pane SVG atas
+        return {
+          ...base,
+          fillColor: '#0F172A',
+          fillOpacity: 0.18,
+          color: '#0F172A',
+          weight: 1,
+          opacity: 0.3,
+        }
+      }
 
+      // Redupkan halus wilayah lain agar petak 3D yang dipilih makin menonjol
       return {
         ...base,
-        color: '#143326',
-        weight: 2.8,
-        opacity: 1,
-        fillOpacity: Math.max(base.fillOpacity ?? 0.85, 0.95),
+        fillOpacity: Math.max(0.12, (base.fillOpacity ?? 0.85) * 0.72),
+        opacity: Math.max(0.15, (base.opacity ?? 0.75) * 0.75),
       }
     },
     [getFeatureStyle, selectedDistrictId],
@@ -145,52 +405,62 @@ const ChoroplethMap = memo(function ChoroplethMap({
     (feature, layer) => {
       const props = feature.properties || {}
       const name = props.district_name || props.shapeName || 'Wilayah Tidak Diketahui'
-      const fields = getPopupFields(props)
-      layer.bindPopup(() => buildPopupElement(name, fields))
+      layer.bindPopup(() => buildPopupElement(name, getPopupFields(props)), {
+        closeButton: true,
+        autoPanPadding: [24, 24],
+      })
 
       layer.on({
-        mouseover: (event) => {
-          event.target.setStyle({
-            weight: 2,
-            color: '#0F172A',
-            fillOpacity: 0.95,
-          })
+        mouseover: () => {
+          setHoveredFeature(feature)
         },
-        mouseout: (event) => {
-          event.target.setStyle(computeStyle(feature))
+        mouseout: () => {
+          setHoveredFeature((prev) => (prev === feature ? null : prev))
         },
         click: () => {
           onSelect?.(props)
         },
       })
     },
-    [getPopupFields, computeStyle, onSelect],
+    [getPopupFields, onSelect],
   )
 
   if (!data?.features?.length) {
     return (
-      <div className="ios-card p-8 text-center text-sm text-[#475569]">
+      <div className="glass-bento p-8 text-center text-sm text-zinc-400">
         {emptyMessage}
       </div>
     )
   }
 
   return (
-    <div className={compact ? 'overflow-hidden rounded-2xl border border-slate-200/90 bg-white' : 'map-console-frame overflow-hidden'}>
-      <div className={`flex flex-wrap items-center justify-between gap-3 ${compact ? 'px-4 py-2.5' : 'px-4 py-3.5'}`}>
+    <div
+      className={
+        compact
+          ? 'glass-bento overflow-hidden'
+          : 'map-console-frame overflow-hidden'
+      }
+    >
+      <div
+        className={`flex flex-wrap items-center justify-between gap-2.5 ${
+          compact ? 'px-4 py-3' : 'px-4 py-3.5'
+        }`}
+      >
         <div>
-          <div className="flex items-center gap-2.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#EA580C] shadow-[0_0_8px_rgba(234,88,12,0.55)]" />
-            <h2 className={compact ? 'text-sm font-bold text-[#0F172A] sm:text-base' : 'text-base font-bold text-[#0F172A] md:text-lg'}>
+          <div className="flex items-center gap-2">
+            <span className="h-2 w-2 rounded-full bg-orange-500 shadow-[0_0_10px_rgba(249,115,22,0.8)]" />
+            <h3 className="text-[15px] font-semibold tracking-[-0.015em] text-white">
               {title}
-            </h2>
+            </h3>
             {isRefreshing && (
-              <span className="rounded-full bg-[#FDBA74] px-2.5 py-0.5 text-[11px] font-semibold text-[#0F172A] shadow-xs">
+              <span className="rounded-full border border-orange-500/35 bg-orange-500/15 px-2.5 py-0.5 text-[10.5px] font-medium text-orange-300">
                 Memperbarui...
               </span>
             )}
           </div>
-          {!compact && <p className="mt-0.5 pl-5 text-xs text-[#475569]">{subtitle}</p>}
+          {!compact && subtitle && (
+            <p className="mt-0.5 pl-4 text-[12.5px] font-normal text-zinc-400">{subtitle}</p>
+          )}
         </div>
 
         <button
@@ -199,19 +469,24 @@ const ChoroplethMap = memo(function ChoroplethMap({
             setResetSeq((c) => c + 1)
             onSelect?.(null)
           }}
-          className="rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1 text-xs font-semibold text-[#0F172A] transition hover:bg-slate-100"
+          className="btn-3d-pill inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium"
         >
-          Reset Peta
+          <RotateCcw size={12} className="text-orange-400" />
+          <span>Reset Peta</span>
         </button>
       </div>
 
       {toolbar && (
-        <div className="border-t border-b border-slate-100 bg-slate-50/85 px-4 py-3">
+        <div className="border-y border-white/8 bg-white/[0.025] px-4 py-2.5">
           {toolbar}
         </div>
       )}
 
-      <div className={`${compact ? 'bg-[#EEF2F6]' : 'map-viewport-recessed'} relative z-0 ${heightClass}`}>
+      <div
+        className={`${
+          compact ? 'border-y border-white/8 bg-[#080B11]' : 'map-viewport-recessed'
+        } relative z-0 ${heightClass}`}
+      >
         <MapContainer
           center={INDONESIA_CENTER}
           zoom={INDONESIA_ZOOM}
@@ -221,7 +496,7 @@ const ChoroplethMap = memo(function ChoroplethMap({
           style={{
             height: '100%',
             width: '100%',
-            backgroundColor: '#EDF2EE',
+            backgroundColor: '#080B11',
           }}
         >
           <GeoJSON
@@ -230,6 +505,11 @@ const ChoroplethMap = memo(function ChoroplethMap({
             data={data}
             style={computeStyle}
             onEachFeature={onEachFeature}
+          />
+          <SelectedFeature3DLayer
+            selectedFeature={selectedFeature}
+            hoveredFeature={hoveredFeature}
+            getFeatureStyle={getFeatureStyle}
           />
           {normalizedMarkers.map((m) => (
             <Marker
@@ -243,42 +523,98 @@ const ChoroplethMap = memo(function ChoroplethMap({
               }}
             >
               <LeafletTooltip direction="top" offset={[0, -10]} opacity={0.96}>
-                <div className="text-xs font-semibold text-[#0F172A]">
+                <div className="text-xs font-medium text-zinc-100">
                   {m.district_name}:{' '}
-                  <span className="font-bold text-[#DC2626]">{m.badgeText}</span>
+                  <span className="font-semibold text-orange-400">{m.badgeText}</span>
                 </div>
               </LeafletTooltip>
             </Marker>
           ))}
-          <MapFlyToDistrict selectedDistrictMeta={selectedDistrictMeta} />
+          <MapFlyToDistrict
+            selectedDistrictMeta={selectedDistrictMeta}
+            selectedFeature={selectedFeature}
+          />
           <MapResetControl triggerReset={resetSeq} />
           <ScaleControl position="bottomleft" />
         </MapContainer>
+
+        {/* FLOATING 3D INTERACTIVE HUD CARD SAAT PETAK WILAYAH TERPILIH */}
+        {selectedFeature?.properties && (
+          <div className="pointer-events-auto absolute right-3 bottom-3 z-[500] hidden w-64 sm:block">
+            <Tilt3DCard
+              maxTilt={7}
+              className="rounded-2xl border border-white/14 bg-[#10131C]/90 p-3 shadow-[0_20px_44px_-10px_rgba(0,0,0,0.8)] backdrop-blur-xl"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <span className="inline-flex items-center gap-1 text-[10px] font-medium uppercase tracking-wider text-orange-400">
+                    <Sparkles size={10} /> Sorotan Wilayah 3D
+                  </span>
+                  <h4 className="truncate text-[13.5px] font-semibold text-white">
+                    {selectedFeature.properties.district_name ||
+                      selectedFeature.properties.shapeName}
+                  </h4>
+                </div>
+                <button
+                  type="button"
+                  aria-label="Tutup sorotan wilayah"
+                  onClick={() => onSelect?.(null)}
+                  className="rounded-full bg-white/10 p-1 text-zinc-400 transition hover:bg-orange-500 hover:text-white"
+                >
+                  <X size={12} />
+                </button>
+              </div>
+
+              <div className="mt-2 grid grid-cols-2 gap-1.5">
+                {selectedHudFields.map(([lbl, val]) => (
+                  <div
+                    key={lbl}
+                    className="rounded-xl border border-white/8 bg-white/[0.04] px-2 py-1.5"
+                  >
+                    <span className="block truncate text-[9.5px] font-normal text-zinc-400">
+                      {lbl}
+                    </span>
+                    <span className="tabular-nums block truncate text-[11.5px] font-semibold text-zinc-100">
+                      {val ?? '—'}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </Tilt3DCard>
+          </div>
+        )}
       </div>
 
-      <div className={compact ? 'border-t border-slate-100 bg-slate-50/70 px-4 py-2.5' : 'well-3d mt-2 p-4'}>
-        {!compact && legendTitle && (
-          <h3 className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-[#475569]">
-            {legendTitle}
-          </h3>
-        )}
-
-        <div className="flex flex-wrap gap-x-4 gap-y-2">
-          {legend.map((item) => (
-            <div key={item.label} className="flex items-center gap-1.5">
-              <span
-                className="h-3 w-3 shrink-0 rounded-sm border border-black/15"
-                style={{ backgroundColor: item.color }}
-              />
-              <span className="text-[11px] font-medium text-[#0F172A] sm:text-xs">
-                {item.label}
-              </span>
-            </div>
-          ))}
+      <div
+        className={
+          compact
+            ? 'bg-white/[0.02] px-4 py-2.5'
+            : 'well-3d mt-2 px-4 py-3'
+        }
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          {!compact && legendTitle && (
+            <span className="text-[10.5px] font-medium uppercase tracking-wider text-zinc-400">
+              {legendTitle}:
+            </span>
+          )}
+          <div className="flex flex-wrap gap-x-3.5 gap-y-1.5">
+            {legend.map((item) => (
+              <div key={item.label} className="flex items-center gap-1.5">
+                <span
+                  className="h-2.5 w-2.5 shrink-0 rounded-xs border border-white/20"
+                  style={{ backgroundColor: item.color }}
+                />
+                <span className="text-[11px] font-normal text-zinc-300">
+                  {item.label}
+                </span>
+              </div>
+            ))}
+          </div>
         </div>
 
         {!compact && footnote && (
-          <p className="mt-3.5 text-xs leading-relaxed text-[#475569]">
+          <p className="mt-2 text-[11.5px] leading-relaxed text-zinc-500">
             {footnote}
           </p>
         )}

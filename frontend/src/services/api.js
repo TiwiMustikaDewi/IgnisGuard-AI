@@ -1,6 +1,59 @@
-const API_URL = (
+const CONFIGURED_API_URL = (
   import.meta.env.VITE_API_URL || 'http://localhost:8000'
 ).replace(/\/$/, '')
+
+const IS_LOCAL_API = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(
+  CONFIGURED_API_URL,
+)
+
+const LOCAL_FALLBACK_CANDIDATES = Array.from(
+  new Set([
+    CONFIGURED_API_URL,
+    'http://localhost:8000',
+    'http://localhost:8008',
+    'http://localhost:8001',
+    'http://127.0.0.1:8000',
+    'http://127.0.0.1:8008',
+  ]),
+)
+
+let activeApiUrl = CONFIGURED_API_URL
+let discoveryPromise = null
+
+async function discoverLocalIgnisBackend() {
+  if (!IS_LOCAL_API) return null
+  if (discoveryPromise) return discoveryPromise
+
+  discoveryPromise = (async () => {
+    for (const candidate of LOCAL_FALLBACK_CANDIDATES) {
+      const controller = new AbortController()
+      const timer = setTimeout(() => controller.abort(), 2500)
+      try {
+        const res = await fetch(`${candidate}/api/health`, {
+          method: 'GET',
+          headers: { Accept: 'application/json' },
+          signal: controller.signal,
+        })
+        if (res.ok) {
+          const body = await res.json().catch(() => null)
+          if (body?.service === 'IgnisGuard AI Backend') {
+            activeApiUrl = candidate
+            return candidate
+          }
+        }
+      } catch {
+        // Lanjut periksa kandidat port lokal berikutnya
+      } finally {
+        clearTimeout(timer)
+      }
+    }
+    return null
+  })().finally(() => {
+    discoveryPromise = null
+  })
+
+  return discoveryPromise
+}
 
 const DEFAULT_TTL_MS = 5 * 60 * 1000
 const DEFAULT_TIMEOUT_MS = 25000
@@ -9,8 +62,8 @@ const MAX_CACHE_ENTRIES = 180
 const responseCache = new Map()
 const inflightRequests = new Map()
 
-export function buildApiUrl(endpoint, params = {}) {
-  const url = new URL(`${API_URL}${endpoint}`)
+export function buildApiUrl(endpoint, params = {}, baseOverride = activeApiUrl) {
+  const url = new URL(`${baseOverride}${endpoint}`)
   const entries = Object.entries(params)
     .filter(([, value]) => value !== undefined && value !== null && value !== '')
     .sort(([a], [b]) => a.localeCompare(b))
@@ -116,31 +169,58 @@ export async function apiGet(
       timeoutMs,
     )
 
-    sharedPromise = fetch(url, {
-      method: 'GET',
-      headers: {
-        Accept: 'application/json',
-      },
-      signal: timeoutController.signal,
-    })
-      .then(async (response) => {
+    const executeFetch = async (targetUrl, allowFallback = true) => {
+      try {
+        const response = await fetch(targetUrl, {
+          method: 'GET',
+          headers: {
+            Accept: 'application/json',
+          },
+          signal: timeoutController.signal,
+        })
+
         if (!response.ok) {
+          if (allowFallback && IS_LOCAL_API && response.status === 404) {
+            const previousBase = activeApiUrl
+            const foundBase = await discoverLocalIgnisBackend()
+            if (foundBase && foundBase !== previousBase) {
+              const retryUrl = buildApiUrl(endpoint, params, foundBase)
+              return executeFetch(retryUrl, false)
+            }
+            if (!foundBase) {
+              throw new Error(
+                'Server backend IgnisGuard AI belum aktif (port 8000 sedang dipakai aplikasi lain).',
+              )
+            }
+          }
           throw new Error(`API request failed (${response.status})`)
         }
+
         const data = await response.json()
-        setCachedData(url, data)
+        setCachedData(buildApiUrl(endpoint, params), data)
         return data
-      })
-      .catch((err) => {
+      } catch (err) {
         if (err?.name === 'TimeoutError' || timeoutController.signal.aborted) {
           throw new Error(`Request timed out after ${Math.round(timeoutMs / 1000)}s`)
         }
+        if (allowFallback && IS_LOCAL_API && err instanceof TypeError) {
+          const foundBase = await discoverLocalIgnisBackend()
+          if (foundBase) {
+            const retryUrl = buildApiUrl(endpoint, params, foundBase)
+            return executeFetch(retryUrl, false)
+          }
+          throw new Error(
+            'Server backend IgnisGuard AI belum dijalankan. Nyalakan FastAPI backend terlebih dahulu.',
+          )
+        }
         throw err
-      })
-      .finally(() => {
-        clearTimeout(timerId)
-        inflightRequests.delete(url)
-      })
+      }
+    }
+
+    sharedPromise = executeFetch(url, true).finally(() => {
+      clearTimeout(timerId)
+      inflightRequests.delete(url)
+    })
 
     inflightRequests.set(url, sharedPromise)
   }

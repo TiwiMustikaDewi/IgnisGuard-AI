@@ -18,7 +18,6 @@ import PageHeader from '../components/ui/PageHeader'
 import StatCard from '../components/ui/StatCard'
 import SpatialRadarGauge from '../components/ui/SpatialRadarGauge'
 import CountUpText from '../components/ui/CountUpText'
-import HighlighterWipe from '../components/ui/HighlighterWipe'
 import RevealSection from '../components/ui/RevealSection'
 import ErrorState from '../components/ui/ErrorState'
 import StatusBadge from '../components/ui/StatusBadge'
@@ -54,7 +53,14 @@ const CLASS_PILLS = [
   { value: 'Low', label: 'Rendah (0–1)' },
 ]
 
-export default function EarlyWarning({ embedded = false }) {
+const DARK_TOOLTIP = {
+  backgroundColor: 'rgba(15, 18, 26, 0.95)',
+  border: '1px solid rgba(255, 255, 255, 0.14)',
+  borderRadius: '12px',
+  color: '#F4F4F5',
+}
+
+export default function EarlyWarning({ embedded = false, hideFilterBar = false }) {
   const {
     effectivePredictionMonth: activeMonth,
     province,
@@ -66,10 +72,10 @@ export default function EarlyWarning({ embedded = false }) {
     selectDistrict,
   } = useAnalyticalContext()
 
-  const [islandScopeMode, setIslandScopeMode] = useState('full_year') // 'full_year' | 'selected_month'
+  const [islandScopeMode, setIslandScopeMode] = useState('full_year')
   const [selectedIsland, setSelectedIsland] = useState('All')
   const [islandSearch, setIslandSearch] = useState('')
-  const [highFilter, setHighFilter] = useState('any_high') // 'all' | 'any_high' | 'actual_high'
+  const [highFilter, setHighFilter] = useState('any_high')
 
   const boundaries = useBoundaries()
 
@@ -165,73 +171,56 @@ export default function EarlyWarning({ embedded = false }) {
   }, [islandStats.data, islandSearch, highFilter, province])
 
   return (
-    <div className="space-y-6">
-      {embedded ? (
-        <div className="card-3d-ceramic p-4">
-          <RegionFilterControls
-            showYear
-            yearLocked2025
-            showMonth
-            monthRequired
-            showProvince
-            showDistrict
-            showActivityClass
-          />
-        </div>
-      ) : (
-        <PageHeader
-          eyebrow="04 · Peringatan Dini Bulanan (Evaluasi 2025)"
-          title="Prediksi Aktivitas Hotspot &"
-          highlightText="Aktual vs Prediksi Pulau"
-          description="Menampilkan prediksi historis model XGBoost tahun 2025 serta perbandingan jumlah kejadian Aktual Tinggi dan Prediksi Tinggi di kabupaten/kota tiap pulau Indonesia."
-        >
-          <RegionFilterControls
-            showYear
-            yearLocked2025
-            showMonth
-            monthRequired
-            showProvince
-            showDistrict
-            showActivityClass
-          />
-        </PageHeader>
-      )}
+    <div className="space-y-5">
+      {!hideFilterBar &&
+        (embedded ? (
+          <div className="glass-bento p-4">
+            <RegionFilterControls
+              showYear
+              yearLocked2025
+              showMonth
+              monthRequired
+              showProvince
+              showDistrict
+              showActivityClass
+            />
+          </div>
+        ) : (
+          <PageHeader
+            eyebrow="04 · Peringatan Dini Bulanan (Evaluasi 2025)"
+            title="Prediksi Aktivitas Hotspot &"
+            accentText="Aktual vs Prediksi Pulau"
+            accentTone="indigo"
+            description="Prediksi historis XGBoost 2025 serta perbandingan kejadian Aktual Tinggi dan Prediksi Tinggi tiap pulau."
+          >
+            <RegionFilterControls
+              showYear
+              yearLocked2025
+              showMonth
+              monthRequired
+              showProvince
+              showDistrict
+              showActivityClass
+            />
+          </PageHeader>
+        ))}
 
-      {/* RINGKASAN ARTI PREDIKSI & LEGENDA SEDERHANA */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-l-4 border-[#4F46E5] pl-3.5 py-1">
-        <p className="text-xs leading-relaxed text-[#475569]">
-          <strong className="text-[#0F172A]">Artinya ({formatMonth(activeMonth)} 2025):</strong>{' '}
-          Model AI memetakan wilayah rawan tinggi 2 bulan lebih awal pada hasil uji historis 2025 (519 wilayah).
-        </p>
-        <div className="flex flex-wrap gap-1.5 text-[11px] font-semibold">
-          <span className="rounded-full bg-[#F0FDF4] px-2.5 py-0.5 text-[#15803D] ring-1 ring-[#86EFAC]/70">
-            Rendah 0–1
-          </span>
-          <span className="rounded-full bg-[#FFFBEB] px-2.5 py-0.5 text-[#B45309] ring-1 ring-[#FDE68A]">
-            Sedang 2–16
-          </span>
-          <span className="rounded-full bg-[#FEF2F2] px-2.5 py-0.5 text-[#DC2626] ring-1 ring-[#FECACA]">
-            Tinggi ≥ 17 titik
-          </span>
-        </div>
-      </div>
-
-      {/* KONTROL TIMELINE BULAN 2025 & KELAS */}
-      <div className="flex flex-col gap-3 border-y border-slate-200/80 py-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-[#4F46E5]">
+      {/* KONTROL TIMELINE BULAN 2025 & KELAS RINGKAS */}
+      <div className="glass-bento flex flex-col gap-2.5 px-4 py-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="shrink-0 text-[11px] font-medium uppercase tracking-wider text-orange-400">
             Bulan 2025:
           </span>
-          <div className="flex flex-wrap gap-1">
+          <div className="no-scrollbar flex flex-nowrap gap-1 overflow-x-auto">
             {MONTHS.map((m) => (
               <button
                 key={m}
                 type="button"
                 onClick={() => setMonth(m)}
-                className={`rounded-full px-2.5 py-1 text-xs font-bold transition-all sm:px-3 ${
+                className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-xs transition-all sm:px-3 ${
                   activeMonth === m
-                    ? 'bg-[#EA580C] text-white shadow-xs'
-                    : 'bg-white text-[#475569] ring-1 ring-slate-200/80 hover:text-[#0F172A]'
+                    ? 'glass-nav-pill-active font-semibold text-white'
+                    : 'bg-white/[0.04] font-medium text-zinc-400 hover:bg-white/[0.08] hover:text-zinc-100'
                 }`}
               >
                 {formatShortMonth(m)}
@@ -248,10 +237,10 @@ export default function EarlyWarning({ embedded = false }) {
                 key={pill.value}
                 type="button"
                 onClick={() => setActivityClass(pill.value)}
-                className={`rounded-full px-3 py-1 text-xs font-semibold transition-all ${
+                className={`rounded-full px-3 py-1 text-xs font-medium transition-all ${
                   active
-                    ? 'bg-[#0F172A] text-white shadow-xs'
-                    : 'bg-white text-[#475569] ring-1 ring-slate-200 hover:text-[#0F172A]'
+                    ? 'border border-orange-400/50 bg-orange-500/20 font-semibold text-white'
+                    : 'border border-white/10 bg-white/[0.03] text-zinc-400 hover:text-zinc-100'
                 }`}
               >
                 {pill.label}
@@ -261,7 +250,6 @@ export default function EarlyWarning({ embedded = false }) {
         </div>
       </div>
 
-      {/* KARTU KPI */}
       {summary.error ? (
         <ErrorState message={summary.error} onRetry={summary.refetch} />
       ) : summary.loading ? (
@@ -275,33 +263,32 @@ export default function EarlyWarning({ embedded = false }) {
             title="Aktivitas Rendah"
             value={formatNumber(data.low)}
             description="Wilayah diprediksi 0–1 titik panas"
-            accent="#16A34A"
+            accent="#22C55E"
           />
           <StatCard
             title="Aktivitas Sedang"
             value={formatNumber(data.moderate)}
             description="Wilayah diprediksi 2–16 titik panas"
-            accent="#D97706"
+            accent="#F59E0B"
           />
           <StatCard
             title="Aktivitas Tinggi (Siaga)"
             value={formatNumber(data.high)}
             description="Wilayah diprediksi ≥ 17 titik panas"
-            accent="#DC2626"
+            accent="#EF4444"
           />
           <StatCard
             variant="featured"
-            featuredTone="indigo"
+            featuredTone="ember"
             title="Ketepatan Deteksi Bulan Ini"
             value={formatPercent(recall)}
             progress={(recall || 0) * 100}
-            description={`${formatMonth(activeMonth)} 2025 · ${formatNumber(data.actual_high - data.missed_high)}/${formatNumber(data.actual_high)} kejadian Tinggi berhasil ditangkap`}
+            description={`${formatMonth(activeMonth)} 2025 · ${formatNumber(data.actual_high - data.missed_high)}/${formatNumber(data.actual_high)} kejadian Tinggi tertangkap`}
           />
         </RevealSection>
       ) : null}
 
-      {/* PETA PREDIKSI + RINGKASAN PROPORSI & AKURASI BULANAN */}
-      <RevealSection stagger={0.08} className="grid items-start gap-6 xl:grid-cols-12">
+      <RevealSection stagger={0.08} className="grid items-start gap-5 xl:grid-cols-12">
         <div className="xl:col-span-8">
           {boundaries.error || predictions.error ? (
             <ErrorState
@@ -327,26 +314,21 @@ export default function EarlyWarning({ embedded = false }) {
           )}
         </div>
 
-        <div className="space-y-5 xl:col-span-4">
+        <div className="space-y-4 xl:col-span-4">
           {summary.loading ? (
             <PanelSkeleton height={340} />
           ) : data ? (
             <>
-              <div className="card-3d-ceramic min-w-0 p-5">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <h2 className="text-base font-bold text-[#0F172A]">
-                      Sebaran <HighlighterWipe tone="red">Kelas Prediksi</HighlighterWipe>
-                    </h2>
-                    <p className="mt-0.5 text-xs text-[#475569]">
-                      {formatMonth(activeMonth)} 2025 · <CountUpText value={formatNumber(data.total_districts)} /> wilayah terhitung
-                    </p>
-                  </div>
-                </div>
+              <div className="glass-bento min-w-0 p-5">
+                <h3 className="text-[15.5px] font-semibold text-white">
+                  Sebaran <span className="title-accent-ember">Kelas Prediksi</span>
+                </h3>
+                <p className="mt-0.5 text-xs text-zinc-400">
+                  {formatMonth(activeMonth)} 2025 · <CountUpText value={formatNumber(data.total_districts)} /> wilayah
+                </p>
 
-                {/* Stacked Proportional Bar + Donut */}
                 {data.total_districts > 0 && (
-                  <div className="mt-4 flex h-3 w-full overflow-hidden rounded-full bg-slate-100">
+                  <div className="mt-3.5 flex h-2.5 w-full overflow-hidden rounded-full bg-white/[0.07]">
                     {distribution.map((item) => {
                       const pct = (item.value / data.total_districts) * 100
                       if (pct <= 0) return null
@@ -364,7 +346,7 @@ export default function EarlyWarning({ embedded = false }) {
                   </div>
                 )}
 
-                <div className="relative mt-2 h-[190px]">
+                <div className="relative mt-2 h-[185px]">
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
                       <Pie
@@ -383,67 +365,58 @@ export default function EarlyWarning({ embedded = false }) {
                             <Cell key={item.name} fill={activityColors[item.name]} />
                           ))}
                       </Pie>
-                      <Tooltip
-                        contentStyle={{
-                          backgroundColor: '#FFFFFF',
-                          border: '1px solid #E2E8F0',
-                          borderRadius: '12px',
-                          color: '#0F172A',
-                        }}
-                      />
+                      <Tooltip contentStyle={DARK_TOOLTIP} />
                     </PieChart>
                   </ResponsiveContainer>
                   <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-                    <span className="text-xl font-extrabold text-[#0F172A]">
+                    <span className="tabular-nums text-xl font-semibold text-white">
                       <CountUpText value={formatNumber(data.total_districts)} />
                     </span>
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-[#475569]">
+                    <span className="text-[10px] font-medium uppercase tracking-wider text-zinc-400">
                       Wilayah
                     </span>
                   </div>
                 </div>
 
-                <div className="space-y-2.5">
+                <div className="space-y-2">
                   {distribution.map((item) => {
                     const pct =
                       data.total_districts > 0
                         ? (item.value / data.total_districts) * 100
                         : 0
                     return (
-                      <div key={item.name} className="space-y-1">
-                        <div className="flex items-center justify-between">
-                          <StatusBadge value={item.name} variant="activity" />
-                          <span className="tabular-nums text-xs font-bold text-[#0F172A]">
-                            {formatNumber(item.value)} ({pct.toFixed(1).replace('.', ',')}%)
-                          </span>
-                        </div>
+                      <div key={item.name} className="flex items-center justify-between">
+                        <StatusBadge value={item.name} variant="activity" />
+                        <span className="tabular-nums text-xs font-medium text-zinc-200">
+                          {formatNumber(item.value)} ({pct.toFixed(1).replace('.', ',')}%)
+                        </span>
                       </div>
                     )
                   })}
                 </div>
               </div>
 
-              <div className="card-3d-ceramic min-w-0 p-5">
-                <h2 className="text-base font-bold text-[#0F172A]">
+              <div className="glass-bento min-w-0 p-5">
+                <h3 className="text-[15.5px] font-semibold text-white">
                   Evaluasi Aktual vs Prediksi Bulanan
-                </h2>
-                <p className="mt-0.5 text-xs text-[#475569]">
-                  Kelas Tinggi pada {formatMonth(activeMonth)} 2025
+                </h3>
+                <p className="mt-0.5 text-xs text-zinc-400">
+                  Kelas Tinggi · {formatMonth(activeMonth)} 2025
                 </p>
 
-                <div className="mt-4 grid grid-cols-2 gap-2.5">
+                <div className="mt-3.5 grid grid-cols-2 gap-2.5">
                   {[
-                    ['Aktual Tinggi', data.actual_high, '#0F172A', 'bg-slate-50 border-slate-200'],
-                    ['Terdeteksi Benar', data.actual_high - data.missed_high, '#16A34A', 'bg-[#F0FDF4] border-[#BBF7D0]'],
-                    ['Tinggi Terlewat', data.missed_high, '#DC2626', 'bg-[#FEF2F2] border-[#FECACA]'],
-                    ['Peringatan Palsu', data.false_high_alerts, '#D97706', 'bg-[#FFFBEB] border-[#FDE68A]'],
-                  ].map(([label, value, color, cls]) => (
+                    ['Aktual Tinggi', data.actual_high, 'text-zinc-100', 'well-3d'],
+                    ['Terdeteksi Benar', data.actual_high - data.missed_high, 'text-emerald-400', 'border-emerald-500/25 bg-emerald-500/10'],
+                    ['Tinggi Terlewat', data.missed_high, 'text-red-400', 'border-red-500/25 bg-red-500/10'],
+                    ['Peringatan Palsu', data.false_high_alerts, 'text-amber-400', 'border-amber-500/25 bg-amber-500/10'],
+                  ].map(([label, value, colorCls, cls]) => (
                     <div
                       key={label}
                       className={`rounded-xl border p-3 ${cls}`}
                     >
-                      <p className="text-[11px] font-medium text-[#475569]">{label}</p>
-                      <p className="mt-1 text-lg font-extrabold" style={{ color }}>
+                      <p className="text-[11px] font-normal text-zinc-400">{label}</p>
+                      <p className={`tabular-nums mt-1 text-lg font-semibold ${colorCls}`}>
                         <CountUpText value={formatNumber(value)} />
                       </p>
                     </div>
@@ -455,90 +428,82 @@ export default function EarlyWarning({ embedded = false }) {
         </div>
       </RevealSection>
 
-      {/* BAGIAN KHUSUS: AKTUAL TINGGI VS PREDIKSI TINGGI TIAP PULAU & DAFTAR KABUPATEN/KOTA */}
-      <RevealSection className="card-3d-ceramic p-5 sm:p-6">
+      {/* AKTUAL TINGGI VS PREDIKSI TINGGI TIAP PULAU */}
+      <RevealSection className="glass-bento p-5 sm:p-6">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FEF2F2] px-3 py-0.5 text-[11px] font-bold text-[#DC2626] ring-1 ring-[#FECACA]">
-              Cakupan Seluruh Indonesia · Uji 2025
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-500/30 bg-orange-500/12 px-2.5 py-0.5 text-[10.5px] font-medium text-orange-300">
+              Evaluasi Nasional · Uji 2025
             </span>
-            <h2 className="mt-1.5 text-lg font-bold text-[#0F172A] sm:text-xl">
-              Perbandingan <HighlighterWipe tone="red">Aktual Tinggi vs Prediksi Tinggi</HighlighterWipe> Tiap Pulau Indonesia
-            </h2>
-            <p className="mt-0.5 text-xs text-[#475569]">
-              Berdasarkan data nyata tahun 2025 (6.228 observasi kabupaten-bulan di 7 wilayah pulau utama). Klik pulau untuk menyaring daftar kabupaten/kota di bawahnya.
+            <h3 className="mt-1.5 text-[17px] font-semibold tracking-[-0.015em] text-white sm:text-[18px]">
+              Perbandingan <span className="title-accent-ember">Aktual Tinggi vs Prediksi Tinggi</span> Tiap Pulau
+            </h3>
+            <p className="mt-0.5 text-xs text-zinc-400">
+              6.228 observasi kabupaten-bulan di 7 gugus pulau utama · Klik kartu pulau untuk menyaring daftar wilayah
             </p>
           </div>
 
-          <div className="well-3d inline-flex shrink-0 gap-1 p-1 text-xs">
+          <div className="glass-nav-capsule inline-flex shrink-0 gap-1 rounded-full p-1 text-xs">
             <button
               type="button"
               onClick={() => setIslandScopeMode('full_year')}
-              className={`rounded-full px-3.5 py-1.5 font-semibold transition-all ${
+              className={`rounded-full px-3.5 py-1.5 font-medium transition-all ${
                 islandScopeMode === 'full_year'
-                  ? 'bg-[#0F172A] text-white shadow-xs'
-                  : 'text-[#475569] hover:text-[#0F172A]'
+                  ? 'glass-nav-pill-active font-semibold text-white'
+                  : 'text-zinc-400 hover:text-zinc-100'
               }`}
             >
-              Sepanjang 2025 (12 Bln)
+              Sepanjang 2025
             </button>
             <button
               type="button"
               onClick={() => setIslandScopeMode('selected_month')}
-              className={`rounded-full px-3.5 py-1.5 font-semibold transition-all ${
+              className={`rounded-full px-3.5 py-1.5 font-medium transition-all ${
                 islandScopeMode === 'selected_month'
-                  ? 'bg-[#EA580C] text-white shadow-xs'
-                  : 'text-[#475569] hover:text-[#0F172A]'
+                  ? 'glass-nav-pill-active font-semibold text-white'
+                  : 'text-zinc-400 hover:text-zinc-100'
               }`}
             >
-              Khusus {formatMonth(activeMonth)} 2025
+              {formatMonth(activeMonth)} 2025
             </button>
           </div>
         </div>
 
         {islandStats.loading ? (
-          <div className="space-y-4">
-            <PanelSkeleton height={290} />
+          <div className="mt-4 space-y-4">
+            <PanelSkeleton height={280} />
             <TableSkeleton rows={5} />
           </div>
         ) : islandStats.error ? (
           <ErrorState message={islandStats.error} onRetry={islandStats.refetch} />
         ) : (
           <>
-            {/* Grafik Perbandingan Aktual Tinggi vs Prediksi Tinggi per Pulau */}
-            <div className="mt-5 h-[290px]">
+            <div className="mt-5 h-[280px]">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={islands.filter((i) => i.island !== 'Non-Administratif')}>
-                  <CartesianGrid stroke="#E2E8F0" strokeDasharray="3 3" vertical={false} />
-                  <XAxis dataKey="island" stroke="#0F172A" fontSize={11} />
-                  <YAxis stroke="#475569" fontSize={11} />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: '#FFFFFF',
-                      border: '1px solid #E2E8F0',
-                      borderRadius: '12px',
-                      color: '#0F172A',
-                    }}
-                  />
-                  <Legend />
+                  <CartesianGrid stroke="rgba(255,255,255,0.06)" strokeDasharray="3 3" vertical={false} />
+                  <XAxis dataKey="island" stroke="#A1A1AA" fontSize={11} />
+                  <YAxis stroke="#A1A1AA" fontSize={11} />
+                  <Tooltip contentStyle={DARK_TOOLTIP} cursor={{ fill: 'rgba(255,255,255,0.04)' }} />
+                  <Legend wrapperStyle={{ fontSize: 12 }} />
                   <Bar
                     dataKey="actual_high"
                     name="Aktual Tinggi (≥17 hotspot)"
-                    fill="#DC2626"
+                    fill="#EF4444"
                     radius={[6, 6, 0, 0]}
                     isAnimationActive={false}
                   />
                   <Bar
                     dataKey="predicted_high"
                     name="Prediksi Tinggi AI"
-                    fill="#EA580C"
+                    fill="#F97316"
                     radius={[6, 6, 0, 0]}
                     isAnimationActive={false}
                   />
                   <Bar
                     dataKey="true_high"
                     name="Tepat Terdeteksi AI"
-                    fill="#16A34A"
+                    fill="#22C55E"
                     radius={[6, 6, 0, 0]}
                     isAnimationActive={false}
                   />
@@ -546,7 +511,6 @@ export default function EarlyWarning({ embedded = false }) {
               </ResponsiveContainer>
             </div>
 
-            {/* Kartu Ringkasan Tiap Pulau */}
             <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {islands
                 .filter((isl) => isl.island !== 'Non-Administratif')
@@ -561,61 +525,60 @@ export default function EarlyWarning({ embedded = false }) {
                       }
                       className={`rounded-2xl border p-3.5 text-left transition-all ${
                         isActiveIsl
-                          ? 'border-[#DC2626] bg-[#FEF2F2]/75 shadow-sm ring-1 ring-[#DC2626]/30'
-                          : 'border-slate-200 bg-slate-50/60 hover:border-slate-300 hover:bg-white'
+                          ? 'border-orange-500/55 bg-orange-500/12'
+                          : 'border-white/8 bg-white/[0.03] hover:border-white/18 hover:bg-white/[0.05]'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-sm font-bold text-[#0F172A]">
+                        <span className="text-[13.5px] font-semibold text-white">
                           {isl.island}
                         </span>
-                        <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold text-[#475569] ring-1 ring-slate-200">
+                        <span className="rounded-full border border-white/10 bg-white/[0.05] px-2 py-0.5 text-[10px] font-medium text-zinc-400">
                           {isl.district_count} kab/kota
                         </span>
                       </div>
                       <div className="mt-2.5 grid grid-cols-3 gap-1.5 text-center">
-                        <div className="rounded-lg bg-white p-1.5 ring-1 ring-[#FECACA]">
-                          <p className="text-[10px] font-medium text-[#991B1B]">Aktual</p>
-                          <p className="tabular-nums text-sm font-extrabold text-[#DC2626]">
+                        <div className="rounded-lg border border-red-500/25 bg-red-500/10 p-1.5">
+                          <p className="text-[10px] text-red-300">Aktual</p>
+                          <p className="tabular-nums text-sm font-semibold text-red-300">
                             <CountUpText value={formatNumber(isl.actual_high)} />
                           </p>
                         </div>
-                        <div className="rounded-lg bg-white p-1.5 ring-1 ring-[#FED7AA]">
-                          <p className="text-[10px] font-medium text-[#9A3412]">Prediksi</p>
-                          <p className="tabular-nums text-sm font-extrabold text-[#EA580C]">
+                        <div className="rounded-lg border border-orange-500/25 bg-orange-500/10 p-1.5">
+                          <p className="text-[10px] text-orange-300">Prediksi</p>
+                          <p className="tabular-nums text-sm font-semibold text-orange-300">
                             <CountUpText value={formatNumber(isl.predicted_high)} />
                           </p>
                         </div>
-                        <div className="rounded-lg bg-white p-1.5 ring-1 ring-[#BBF7D0]">
-                          <p className="text-[10px] font-medium text-[#166534]">Tepat</p>
-                          <p className="tabular-nums text-sm font-extrabold text-[#16A34A]">
+                        <div className="rounded-lg border border-emerald-500/25 bg-emerald-500/10 p-1.5">
+                          <p className="text-[10px] text-emerald-300">Tepat</p>
+                          <p className="tabular-nums text-sm font-semibold text-emerald-300">
                             <CountUpText value={formatNumber(isl.true_high)} />
                           </p>
                         </div>
                       </div>
-                      <p className="mt-2 text-[11px] text-[#475569]">
-                        Total hotspot: <strong>{formatNumber(isl.actual_hotspot_count)}</strong> · Daya tangkap:{' '}
-                        <strong>
-                          {isl.recall_high != null ? formatPercent(isl.recall_high) : 'Tdk Tersedia'}
-                        </strong>
+                      <p className="mt-2 text-[11px] text-zinc-400">
+                        Hotspot: <span className="font-medium text-zinc-200">{formatNumber(isl.actual_hotspot_count)}</span> · Recall:{' '}
+                        <span className="font-medium text-zinc-200">
+                          {isl.recall_high != null ? formatPercent(isl.recall_high) : '—'}
+                        </span>
                       </p>
                     </button>
                   )
                 })}
             </div>
 
-            {/* Filter & Pencarian Daftar Kabupaten/Kota Tiap Pulau */}
-            <div className="well-3d mt-6 flex flex-col gap-3 p-3.5 lg:flex-row lg:items-center lg:justify-between">
+            <div className="well-3d mt-5 flex flex-col gap-3 p-3.5 lg:flex-row lg:items-center lg:justify-between">
               <div className="flex flex-wrap items-center gap-1.5">
                 {['All', 'Sumatera', 'Kalimantan', 'Bali & Nusa Tenggara', 'Sulawesi', 'Jawa', 'Maluku', 'Papua'].map((islName) => (
                   <button
                     key={islName}
                     type="button"
                     onClick={() => setSelectedIsland(islName)}
-                    className={`rounded-full px-3 py-1 text-xs font-semibold transition-all ${
+                    className={`rounded-full px-3 py-1 text-xs font-medium transition-all ${
                       selectedIsland === islName
-                        ? 'bg-[#0F172A] text-white shadow-xs'
-                        : 'bg-white text-[#475569] ring-1 ring-slate-200 hover:text-[#0F172A]'
+                        ? 'glass-nav-pill-active font-semibold text-white'
+                        : 'border border-white/10 bg-white/[0.04] text-zinc-400 hover:text-white'
                     }`}
                   >
                     {islName === 'All' ? 'Semua Pulau' : islName}
@@ -624,21 +587,21 @@ export default function EarlyWarning({ embedded = false }) {
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                <div className="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5">
-                  <Search size={13} className="text-[#475569]" />
+                <div className="flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.05] px-3 py-1.5">
+                  <Search size={13} className="text-zinc-400" />
                   <input
                     type="text"
                     value={islandSearch}
                     onChange={(e) => setIslandSearch(e.target.value)}
-                    placeholder="Cari kabupaten/kota atau provinsi..."
-                    className="w-44 bg-transparent text-xs text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none sm:w-52"
+                    placeholder="Cari kab/kota atau provinsi..."
+                    className="w-44 bg-transparent text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none sm:w-52"
                   />
                 </div>
                 <select
                   aria-label="Filter kejadian tinggi"
                   value={highFilter}
                   onChange={(e) => setHighFilter(e.target.value)}
-                  className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#0F172A]"
+                  className="rounded-full border border-white/10 bg-[#141822] px-3 py-1.5 text-xs font-medium text-zinc-200"
                 >
                   <option value="any_high">Ada Aktual/Prediksi Tinggi</option>
                   <option value="actual_high">Hanya Aktual Tinggi</option>
@@ -647,22 +610,21 @@ export default function EarlyWarning({ embedded = false }) {
               </div>
             </div>
 
-            {/* Tabel Lengkap Daftar Kabupaten/Kota Tiap Pulau */}
             <div className="mt-4 overflow-x-auto">
-              <table className="w-full text-left text-xs sm:text-sm">
+              <table className="w-full text-left text-[13px]">
                 <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-[#475569]">
+                  <tr className="border-b border-white/10 bg-white/[0.03] text-xs font-medium text-zinc-400">
                     <th className="p-3">No</th>
                     <th className="p-3">Kabupaten / Kota</th>
                     <th className="p-3">Provinsi</th>
                     <th className="p-3">Pulau</th>
-                    <th className="p-3 text-right text-[#DC2626]">
+                    <th className="p-3 text-right text-red-400">
                       {islandScopeMode === 'full_year' ? 'Aktual Tinggi (Bln)' : 'Aktual Tinggi'}
                     </th>
-                    <th className="p-3 text-right text-[#EA580C]">
+                    <th className="p-3 text-right text-orange-400">
                       {islandScopeMode === 'full_year' ? 'Prediksi Tinggi (Bln)' : 'Prediksi Tinggi'}
                     </th>
-                    <th className="p-3 text-right text-[#16A34A]">Tepat Tinggi</th>
+                    <th className="p-3 text-right text-emerald-400">Tepat Tinggi</th>
                     <th className="p-3 text-right">Hotspot Aktual</th>
                     <th className="p-3 text-right">Skor Maks</th>
                   </tr>
@@ -674,31 +636,31 @@ export default function EarlyWarning({ embedded = false }) {
                       <tr
                         key={item.district_id}
                         onClick={() => selectDistrict(item)}
-                        className={`cursor-pointer border-b border-slate-100 transition-colors ${
-                          isSelected ? 'bg-[#FFF7ED]' : 'hover:bg-slate-50'
+                        className={`cursor-pointer border-b border-white/6 transition-colors ${
+                          isSelected ? 'bg-orange-500/15' : 'hover:bg-white/[0.04]'
                         }`}
                       >
-                        <td className="tabular-nums p-3 text-[#475569]">{idx + 1}</td>
-                        <td className="p-3 font-semibold text-[#0F172A]">{item.district_name}</td>
-                        <td className="p-3 text-[#475569]">{item.province_name || 'Tidak Tersedia'}</td>
+                        <td className="tabular-nums p-3 text-zinc-500">{idx + 1}</td>
+                        <td className="p-3 font-medium text-zinc-100">{item.district_name}</td>
+                        <td className="p-3 text-zinc-400">{item.province_name || 'Tidak Tersedia'}</td>
                         <td className="p-3">
-                          <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-[#0F172A]">
+                          <span className="rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-0.5 text-[11px] font-medium text-zinc-300">
                             {item.island}
                           </span>
                         </td>
-                        <td className="tabular-nums p-3 text-right font-bold text-[#DC2626]">
+                        <td className="tabular-nums p-3 text-right font-semibold text-red-400">
                           {formatNumber(item.actual_high)}
                         </td>
-                        <td className="tabular-nums p-3 text-right font-bold text-[#EA580C]">
+                        <td className="tabular-nums p-3 text-right font-semibold text-orange-400">
                           {formatNumber(item.predicted_high)}
                         </td>
-                        <td className="tabular-nums p-3 text-right font-bold text-[#16A34A]">
+                        <td className="tabular-nums p-3 text-right font-semibold text-emerald-400">
                           {formatNumber(item.true_high)}
                         </td>
-                        <td className="tabular-nums p-3 text-right text-[#0F172A]">
+                        <td className="tabular-nums p-3 text-right text-zinc-200">
                           {formatNumber(item.actual_hotspot_count)}
                         </td>
-                        <td className="tabular-nums p-3 text-right font-semibold text-[#4F46E5]">
+                        <td className="tabular-nums p-3 text-right font-medium text-indigo-300">
                           {formatPercent(item.probability_high)}
                         </td>
                       </tr>
@@ -706,7 +668,7 @@ export default function EarlyWarning({ embedded = false }) {
                   })}
                   {islandDistricts.length === 0 && (
                     <tr>
-                      <td colSpan={9} className="p-8 text-center text-[#475569]">
+                      <td colSpan={9} className="p-8 text-center text-zinc-500">
                         Tidak ada kabupaten/kota yang cocok dengan filter pulau dan pencarian saat ini.
                       </td>
                     </tr>
@@ -718,26 +680,26 @@ export default function EarlyWarning({ embedded = false }) {
         )}
       </RevealSection>
 
-      {/* DETAIL PREDIKSI WILAYAH TERPILIH (BERSIH PUTIH) */}
-      <RevealSection className="card-3d-ceramic border-t-4 border-t-[#EA580C] p-5 text-[#0F172A] sm:p-6">
+      {/* DETAIL PREDIKSI WILAYAH TERPILIH */}
+      <RevealSection className="glass-bento-ember p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#EA580C]">
-              Detail Wilayah Terpilih
+            <p className="text-[10.5px] font-medium uppercase tracking-[0.07em] text-orange-400">
+              Inspektor Prediksi Wilayah
             </p>
-            <h2 className="mt-1 text-lg font-bold text-[#0F172A]">
+            <h3 className="mt-0.5 text-[17px] font-semibold text-white">
               {selectedDistrictRecord
                 ? selectedDistrictRecord.district_name
                 : 'Klik Peta atau Daftar Wilayah'}
-            </h2>
+            </h3>
           </div>
           {districtId && (
             <button
               type="button"
               onClick={() => selectDistrict(null)}
-              className="rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-semibold text-[#475569] hover:text-[#0F172A]"
+              className="btn-3d-pill px-3.5 py-1.5 text-xs font-medium"
             >
-              Hapus Pilihan Wilayah
+              Reset Pilihan
             </button>
           )}
         </div>
@@ -746,7 +708,7 @@ export default function EarlyWarning({ embedded = false }) {
           <div className="mt-4 flex flex-col gap-5 xl:flex-row xl:items-center">
             <div className="flex-1">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-xs text-[#475569]">
+                <p className="text-xs text-zinc-400">
                   {selectedDistrictRecord.province_name || 'Tanpa padanan BPS'} ·{' '}
                   {formatMonth(activeMonth)} 2025 ·{' '}
                   {selectedDistrictRecord.prediction_origin === 'held_out_test_2025'
@@ -761,32 +723,30 @@ export default function EarlyWarning({ embedded = false }) {
 
               <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {[
-                  ['Prediksi AI', formatActivityLabel(selectedDistrictRecord.predicted_label), 'text-[#EA580C]'],
-                  ['Kondisi Aktual', formatActivityLabel(selectedDistrictRecord.actual_label), 'text-[#0F172A]'],
-                  ['Skor Kelas Tinggi', formatPercent(selectedDistrictRecord.probability_high), 'text-[#DC2626]'],
-                  ['Titik Panas Aktual', formatNumber(selectedDistrictRecord.actual_hotspot_count), 'text-[#0F172A]'],
+                  ['Prediksi AI', formatActivityLabel(selectedDistrictRecord.predicted_label), 'text-orange-300'],
+                  ['Kondisi Aktual', formatActivityLabel(selectedDistrictRecord.actual_label), 'text-zinc-100'],
+                  ['Skor Kelas Tinggi', formatPercent(selectedDistrictRecord.probability_high), 'text-red-400'],
+                  ['Titik Panas Aktual', formatNumber(selectedDistrictRecord.actual_hotspot_count), 'text-white'],
                 ].map(([label, value, toneCls]) => (
-                  <div key={label} className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5">
-                    <p className="text-xs font-medium text-[#475569]">{label}</p>
-                    <p className={`mt-1.5 text-xl font-extrabold ${toneCls}`}>
+                  <div key={label} className="well-3d p-3.5">
+                    <p className="text-xs font-normal text-zinc-400">{label}</p>
+                    <p className={`mt-1.5 text-xl font-semibold ${toneCls}`}>
                       <CountUpText value={value} />
                     </p>
                   </div>
                 ))}
               </div>
 
-              <div className="mt-4 border-t border-slate-100 pt-4">
-                <ContextualJourneyLinks
-                  compact
-                  keys={['model-performance', 'vulnerability', 'mitigation', 'climate']}
-                  title="Lanjutkan Penilaian Kerentanan & Mitigasi Wilayah Ini"
-                />
-              </div>
+              <ContextualJourneyLinks
+                compact
+                keys={['model-performance', 'vulnerability', 'mitigation', 'climate']}
+                title="Lanjutkan Penilaian Kerentanan & Mitigasi"
+              />
             </div>
 
             <div className="shrink-0">
               <SpatialRadarGauge
-                surface="light"
+                surface="dark"
                 value={(selectedDistrictRecord.probability_high || 0) * 100}
                 max={100}
                 label="Skor Model AI"
@@ -797,8 +757,8 @@ export default function EarlyWarning({ embedded = false }) {
             </div>
           </div>
         ) : (
-          <p className="mt-2 text-xs text-[#475569] sm:text-sm">
-            Klik poligon pada peta atau baris kabupaten/kota pada tabel pulau di atas untuk melihat perbandingan status aktual vs prediksi wilayah tersebut.
+          <p className="mt-2 text-[13px] text-zinc-400">
+            Pilih kabupaten/kota pada peta prediksi atau tabel di atas untuk membaca skor probabilitas kelas Tinggi dan evaluasi aktualnya.
           </p>
         )}
       </RevealSection>
