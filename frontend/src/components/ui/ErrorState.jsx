@@ -1,32 +1,17 @@
-
-import { AlertCircle, RefreshCw } from 'lucide-react'
-
-export default function ErrorState({
-  message,
-  onRetry,
-}) {
+export default function ErrorState({ message, onRetry }) {
   return (
-    <div className="flex min-h-64 flex-col items-center justify-center gap-3 rounded-xl border border-border bg-surface p-6 text-center">
-      <AlertCircle
-        size={32}
-        className="text-danger"
-      />
-
-      <h3 className="font-semibold">
-        Unable to load data
-      </h3>
-
-      <p className="text-sm text-muted">
-        {message || 'Check the backend connection.'}
+    <div className="ios-card flex min-h-60 flex-col items-center justify-center gap-3 border-[#FCA5A5] p-6 text-center">
+      <h3 className="font-semibold text-[#0F172A]">Gagal Memuat Data</h3>
+      <p className="max-w-md text-sm text-[#475569]">
+        {message || 'Periksa koneksi server backend FastAPI pada port 8000.'}
       </p>
-
       {onRetry && (
         <button
+          type="button"
           onClick={onRetry}
-          className="mt-2 flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white"
+          className="mt-2 rounded-full bg-[#143326] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1B5E3F]"
         >
-          <RefreshCw size={15} />
-          Try Again
+          Muat Ulang
         </button>
       )}
     </div>

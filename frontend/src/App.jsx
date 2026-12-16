@@ -1,65 +1,121 @@
-import {
-  BrowserRouter,
-  Routes,
-  Route,
-  Navigate,
-} from 'react-router-dom';
+import { Suspense, lazy } from 'react'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import DashboardLayout from './components/layout/DashboardLayout'
+import ErrorBoundary from './components/ui/ErrorBoundary'
+import { KpiGridSkeleton, PanelSkeleton } from './components/ui/Skeleton'
+import { AnalyticalProvider } from './context/AnalyticalContext'
 
-import DashboardLayout from './components/layout/DashboardLayout';
+const Overview = lazy(() => import('./pages/Overview'))
+const PetaIklim = lazy(() => import('./pages/PetaIklim'))
+const PrediksiModel = lazy(() => import('./pages/PrediksiModel'))
+const MitigasiKerentanan = lazy(() => import('./pages/MitigasiKerentanan'))
 
-import Overview from './pages/Overview';
-import Geospatial from './pages/Geospatial';
-import EarlyWarning from './pages/EarlyWarning';
-import ModelPerformance from './pages/ModelPerformance';
-import Climate from './pages/Climate';
-import Vulnerability from './pages/Vulnerability';
-import Mitigation from './pages/Mitigation';
+function RouteFallback() {
+  return (
+    <div className="space-y-6">
+      <KpiGridSkeleton count={4} />
+      <PanelSkeleton height={320} />
+    </div>
+  )
+}
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route element={<DashboardLayout />}>
+    <ErrorBoundary>
+      <BrowserRouter>
+        <AnalyticalProvider>
+          <Routes>
+            <Route element={<DashboardLayout />}>
+              <Route
+                path="/"
+                element={
+                  <Suspense fallback={<RouteFallback />}>
+                    <Overview />
+                  </Suspense>
+                }
+              />
 
-          <Route index element={<Overview />} />
+              {/* 4 Modul Utama */}
+              <Route
+                path="/peta-iklim"
+                element={
+                  <Suspense fallback={<RouteFallback />}>
+                    <PetaIklim />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/prediksi-model"
+                element={
+                  <Suspense fallback={<RouteFallback />}>
+                    <PrediksiModel />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/mitigasi-risiko"
+                element={
+                  <Suspense fallback={<RouteFallback />}>
+                    <MitigasiKerentanan />
+                  </Suspense>
+                }
+              />
 
-          <Route
-            path="geospatial"
-            element={<Geospatial />}
-          />
+              {/* Alias Kompatibilitas Rute Lama */}
+              <Route
+                path="/geospatial"
+                element={
+                  <Suspense fallback={<RouteFallback />}>
+                    <PetaIklim defaultTab="sebaran" />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/climate"
+                element={
+                  <Suspense fallback={<RouteFallback />}>
+                    <PetaIklim defaultTab="iklim" />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/early-warning"
+                element={
+                  <Suspense fallback={<RouteFallback />}>
+                    <PrediksiModel defaultTab="peringatan" />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/model-performance"
+                element={
+                  <Suspense fallback={<RouteFallback />}>
+                    <PrediksiModel defaultTab="evaluasi" />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/mitigation"
+                element={
+                  <Suspense fallback={<RouteFallback />}>
+                    <MitigasiKerentanan defaultTab="mitigasi" />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="/vulnerability"
+                element={
+                  <Suspense fallback={<RouteFallback />}>
+                    <MitigasiKerentanan defaultTab="kerentanan" />
+                  </Suspense>
+                }
+              />
 
-          <Route
-            path="early-warning"
-            element={<EarlyWarning />}
-          />
-
-          <Route
-            path="model-performance"
-            element={<ModelPerformance />}
-          />
-
-          <Route
-            path="climate"
-            element={<Climate />}
-          />
-
-          <Route
-            path="vulnerability"
-            element={<Vulnerability />}
-          />
-
-          <Route
-            path="mitigation"
-            element={<Mitigation />}
-          />
-
-          <Route
-            path="*"
-            element={<Navigate to="/" replace />}
-          />
-
-        </Route>
-      </Routes>
-    </BrowserRouter>
-  );
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Route>
+          </Routes>
+        </AnalyticalProvider>
+      </BrowserRouter>
+    </ErrorBoundary>
+  )
 }

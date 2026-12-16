@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import {
   BarChart,
   Bar,
@@ -6,80 +7,90 @@ import {
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
-} from 'recharts';
+  Cell,
+} from 'recharts'
 
-export default function TopDistrictChart({
+const TopDistrictChart = memo(function TopDistrictChart({
   data = [],
   year,
+  selectedDistrictId,
+  onSelectDistrict,
 }) {
   return (
-    <div className="rounded-xl border border-border bg-surface p-5">
-      <h2 className="text-lg font-semibold">
-        Top 10 Hotspot Regions
-      </h2>
+    <div className="card-3d-ceramic min-w-0 p-5">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h2 className="text-base font-bold text-[#0F172A] sm:text-lg">
+            10 Kabupaten/Kota dengan Titik Panas Terbanyak ({year})
+          </h2>
+          <p className="mt-0.5 text-xs text-[#475569]">
+            Peringkat absolut satelit VIIRS · Klik batang grafik untuk memantau wilayah tersebut
+          </p>
+        </div>
+      </div>
 
-      <p className="mt-1 text-xs text-muted">
-        Ranked by recorded hotspot detections in {year}
-      </p>
-
-      <div className="mt-6 h-[400px]">
+      <div className="mt-4 h-[350px]">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
             data={data}
             layout="vertical"
-            margin={{
-              top: 5,
-              right: 20,
-              left: 15,
-              bottom: 5,
-            }}
+            margin={{ top: 5, right: 20, left: 10, bottom: 5 }}
           >
-            <CartesianGrid
-              stroke="#334155"
-              strokeDasharray="3 3"
-              horizontal={false}
-            />
-
-            <XAxis
-              type="number"
-              stroke="#94A3B8"
-              fontSize={11}
-            />
-
+            <CartesianGrid stroke="#E2E8F0" strokeDasharray="3 3" horizontal={false} />
+            <XAxis type="number" stroke="#475569" fontSize={11} />
             <YAxis
               type="category"
               dataKey="district_name"
-              width={115}
-              stroke="#94A3B8"
+              width={138}
+              stroke="#0F172A"
               fontSize={11}
             />
-
             <Tooltip
               contentStyle={{
-                backgroundColor: '#172033',
-                border: '1px solid #334155',
-                borderRadius: '8px',
+                backgroundColor: '#FFFFFF',
+                border: '1px solid #E2E8F0',
+                borderRadius: '14px',
+                color: '#0F172A',
+                boxShadow: '0 10px 24px rgba(15,23,42,0.1)',
               }}
               formatter={(value) => [
-                Number(value).toLocaleString(),
-                'Hotspot detections',
+                Number(value).toLocaleString('id-ID'),
+                'Deteksi titik panas',
               ]}
             />
-
             <Bar
               dataKey="hotspot_count"
-              fill="#F97316"
-              radius={[0, 5, 5, 0]}
+              radius={[0, 8, 8, 0]}
               barSize={20}
-            />
+              isAnimationActive={false}
+              className={onSelectDistrict ? 'cursor-pointer' : ''}
+              onClick={(entry) => {
+                if (onSelectDistrict && entry?.district_id) {
+                  onSelectDistrict(entry)
+                }
+              }}
+            >
+              {data.map((item, idx) => {
+                const isSelected = selectedDistrictId === item.district_id
+                const fill = isSelected
+                  ? '#4F46E5'
+                  : idx === 0
+                    ? '#DC2626'
+                    : idx < 3
+                      ? '#EA580C'
+                      : '#F59E0B'
+                return <Cell key={item.district_id} fill={fill} />
+              })}
+            </Bar>
           </BarChart>
         </ResponsiveContainer>
       </div>
 
-      <p className="mt-3 text-xs text-muted">
-        Absolute detection counts, not area-normalized
-        wildfire risk.
+      <p className="mt-3 text-xs text-[#475569]">
+        Merah/Oranye menandai 3 peringkat teratas; Ungu/Indigo menandai kabupaten/kota yang sedang Anda pilih.
       </p>
     </div>
-  );
-}
+  )
+})
+
+export default TopDistrictChart

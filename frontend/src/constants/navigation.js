@@ -1,55 +1,44 @@
-
-import {
-  LayoutDashboard,
-  Map,
-  Radar,
-  ChartNoAxesCombined,
-  CloudSun,
-  Users,
-  ShieldAlert,
-} from 'lucide-react'
-
 export const navigation = [
   {
-    label: 'Overview',
+    label: 'Ringkasan',
     path: '/',
-    icon: LayoutDashboard,
-    description: 'National wildfire intelligence',
+    matchPaths: ['/'],
+    description: 'Gambaran nasional hotspot, iklim & model',
+    submenus: [
+      { label: 'Ringkasan Nasional', path: '/' },
+      { label: 'Tren Tahunan & Bulanan', path: '/#tren' },
+      { label: 'Peringkat Wilayah', path: '/#peringkat' },
+      { label: 'Alur Analisis', path: '/#alur' },
+    ],
   },
   {
-    label: 'Geospatial Analysis',
-    path: '/geospatial',
-    icon: Map,
-    description: 'Interactive hotspot mapping',
+    label: 'Peta & Iklim',
+    path: '/peta-iklim',
+    matchPaths: ['/peta-iklim', '/geospatial', '/climate'],
+    description: 'Sebaran hotspot wilayah, iklim & ENSO',
+    submenus: [
+      { label: 'Sebaran Hotspot', path: '/peta-iklim?tab=sebaran', tab: 'sebaran' },
+      { label: 'Iklim & ENSO', path: '/peta-iklim?tab=iklim', tab: 'iklim' },
+    ],
   },
   {
-    label: 'Early Warning',
-    path: '/early-warning',
-    icon: Radar,
-    description: 'Predictive hotspot intelligence',
+    label: 'Prediksi & Model',
+    path: '/prediksi-model',
+    matchPaths: ['/prediksi-model', '/early-warning', '/model-performance'],
+    description: 'Peringatan dini 2025 & transparansi model AI',
+    submenus: [
+      { label: 'Peringatan Dini 2025', path: '/prediksi-model?tab=peringatan', tab: 'peringatan' },
+      { label: 'Evaluasi Model AI', path: '/prediksi-model?tab=evaluasi', tab: 'evaluasi' },
+    ],
   },
   {
-    label: 'Model Performance',
-    path: '/model-performance',
-    icon: ChartNoAxesCombined,
-    description: 'Machine learning evaluation',
-  },
-  {
-    label: 'Climate Intelligence',
-    path: '/climate',
-    icon: CloudSun,
-    description: 'Climate and ENSO analysis',
-  },
-  {
-    label: 'Vulnerability',
-    path: '/vulnerability',
-    icon: Users,
-    description: 'Demographic intelligence',
-  },
-  {
-    label: 'Mitigation Center',
-    path: '/mitigation',
-    icon: ShieldAlert,
-    description: 'Priority-based recommendations',
+    label: 'Kerentanan & Mitigasi',
+    path: '/mitigasi-risiko',
+    matchPaths: ['/mitigasi-risiko', '/vulnerability', '/mitigation'],
+    description: 'Demografi rentan BPS 2025 & prioritas mitigasi',
+    submenus: [
+      { label: 'Prioritas Mitigasi', path: '/mitigasi-risiko?tab=mitigasi', tab: 'mitigasi' },
+      { label: 'Kerentanan Penduduk', path: '/mitigasi-risiko?tab=kerentanan', tab: 'kerentanan' },
+    ],
   },
 ]
