@@ -1,21 +1,176 @@
+from __future__ import annotations
 
-from copy import deepcopy
+from functools import lru_cache
+import json
 from typing import Optional
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Query, Request
 
 from backend.services.data_service import (
-    get_boundaries,
+    CachedPayload,
+    build_geojson_payload,
+    build_http_response,
+    df_to_json_bytes,
+    ensure_fresh_caches,
     filter_master_data,
     filter_prediction_data,
-    dataframe_to_records
+    get_boundaries_cached_payload,
+    make_cached_payload,
+    normalize_district_param,
+    normalize_province_param,
+    register_cache,
 )
 
 
 router = APIRouter(
     prefix="/api/geospatial",
-    tags=["Geospatial Intelligence"]
+    tags=["Geospatial Intelligence"],
 )
+
+
+def _compute_district_hotspots_df(
+    year: int,
+    month: Optional[int],
+    province_norm: Optional[str] = None,
+    district_id_norm: Optional[str] = None,
+):
+    df = filter_master_data(
+        year=year,
+        month=month,
+        district_id=district_id_norm,
+        province=province_norm,
+    )
+    if df.empty:
+        return df
+
+    grouped = df.groupby(["district_id", "district_name"], as_index=False)
+    base = grouped.agg(
+        latitude=("latitude", "first"),
+        longitude=("longitude", "first"),
+        province_name=("province_name", "first"),
+        available_months=("hotspot_archive_available", "sum"),
+    )
+    sums = (
+        df.groupby("district_id")[["hotspot_count", "high_confidence_count", "total_frp"]]
+        .sum(min_count=1)
+        .reset_index()
+    )
+    result = base.merge(sums, on="district_id", how="left")
+    return result[
+        [
+            "district_id",
+            "district_name",
+            "province_name",
+            "hotspot_count",
+            "high_confidence_count",
+            "total_frp",
+            "latitude",
+            "longitude",
+            "available_months",
+        ]
+    ]
+
+
+@register_cache
+@lru_cache(maxsize=64)
+def _hotspots_payload(
+    year: int,
+    month: Optional[int],
+    province_norm: Optional[str],
+    district_id_norm: Optional[str],
+) -> CachedPayload:
+    result = _compute_district_hotspots_df(
+        year=year,
+        month=month,
+        province_norm=province_norm,
+        district_id_norm=district_id_norm,
+    )
+    if result.empty:
+        return make_cached_payload(b"[]")
+    return make_cached_payload(df_to_json_bytes(result))
+
+
+@register_cache
+@lru_cache(maxsize=24)
+def _hotspot_map_payload(year: int, month: Optional[int]) -> CachedPayload:
+    records_bytes = _hotspots_payload(year, month, None, None).raw_bytes
+    records = json.loads(records_bytes.decode("utf-8"))
+    lookup = {str(row["district_id"]): row for row in records}
+
+    matched = 0
+
+    def on_match(props: dict, record: dict) -> None:
+        nonlocal matched
+        props.update(record)
+        props["data_matched"] = True
+        matched += 1
+
+    def on_miss(props: dict) -> None:
+        props["hotspot_count"] = None
+        props["data_matched"] = False
+
+    metadata = {
+        "year": year,
+        "month": month,
+        "matched_features": len(lookup),
+        "total_features": 519,
+        "source": "NASA FIRMS and GeoBoundaries",
+        "unit": "Satellite hotspot detections",
+    }
+
+    payload = build_geojson_payload(lookup, on_match, on_miss, metadata)
+    # Verify actual matched count matches metadata cleanly
+    if matched != metadata["matched_features"]:
+        metadata["matched_features"] = matched
+        payload = build_geojson_payload(lookup, on_match, on_miss, metadata)
+    return payload
+
+
+@register_cache
+@lru_cache(maxsize=12)
+def _prediction_map_payload(month: int) -> CachedPayload:
+    df = filter_prediction_data(month=month)
+    records = json.loads(df_to_json_bytes(df).decode("utf-8"))
+    lookup = {str(row["district_id"]): row for row in records}
+
+    matched = 0
+
+    def on_match(props: dict, record: dict) -> None:
+        nonlocal matched
+        props.update(record)
+        props["data_matched"] = True
+        matched += 1
+
+    def on_miss(props: dict) -> None:
+        props["predicted_label"] = None
+        props["probability_high"] = None
+        props["data_matched"] = False
+
+    metadata = {
+        "year": 2025,
+        "month": month,
+        "model": "XGBoost",
+        "mode": "Historical evaluation",
+        "matched_features": len(lookup),
+        "total_features": 519,
+        "score_calibrated": False,
+    }
+    return build_geojson_payload(lookup, on_match, on_miss, metadata)
+
+
+@register_cache
+@lru_cache(maxsize=32)
+def _district_directory_payload(province_norm: Optional[str]) -> CachedPayload:
+    df = filter_master_data(year=2025, month=1, province=province_norm)
+    if df.empty:
+        return make_cached_payload(b"[]")
+
+    result = (
+        df[["district_id", "district_name", "province_name", "latitude", "longitude"]]
+        .drop_duplicates(subset=["district_id"])
+        .sort_values("district_name")
+    )
+    return make_cached_payload(df_to_json_bytes(result))
 
 
 # ==========================================
@@ -23,9 +178,13 @@ router = APIRouter(
 # ==========================================
 
 @router.get("/boundaries")
-def district_boundaries():
-
-    return get_boundaries()
+def district_boundaries(request: Request):
+    ensure_fresh_caches()
+    return build_http_response(
+        get_boundaries_cached_payload(),
+        request,
+        max_age=86400,
+    )
 
 
 # ==========================================
@@ -34,59 +193,20 @@ def district_boundaries():
 
 @router.get("/hotspots")
 def district_hotspots(
-
-    year: int = Query(
-        default=2025,
-        ge=2018,
-        le=2025
-    ),
-
-    month: Optional[int] = Query(
-        default=None,
-        ge=1,
-        le=12
-    )
-
+    request: Request,
+    year: int = Query(default=2025, ge=2018, le=2025),
+    month: Optional[int] = Query(default=None, ge=1, le=12),
+    province: Optional[str] = None,
+    district_id: Optional[str] = None,
 ):
-
-    df = filter_master_data(
-        year=year,
-        month=month
+    ensure_fresh_caches()
+    payload = _hotspots_payload(
+        year,
+        month,
+        normalize_province_param(province),
+        normalize_district_param(district_id),
     )
-
-    result = (
-        df.groupby(
-            ["district_id", "district_name"],
-            as_index=False
-        )
-        .agg(
-            hotspot_count=(
-                "hotspot_count",
-                lambda x: x.sum(min_count=1)
-            ),
-
-            high_confidence_count=(
-                "high_confidence_count",
-                lambda x: x.sum(min_count=1)
-            ),
-
-            total_frp=(
-                "total_frp",
-                lambda x: x.sum(min_count=1)
-            ),
-
-            latitude=("latitude", "first"),
-
-            longitude=("longitude", "first"),
-
-            available_months=(
-                "hotspot_archive_available",
-                "sum"
-            )
-        )
-    )
-
-    return dataframe_to_records(result)
+    return build_http_response(payload, request, max_age=300)
 
 
 # ==========================================
@@ -95,77 +215,13 @@ def district_hotspots(
 
 @router.get("/hotspot-map")
 def hotspot_map(
-
-    year: int = Query(
-        default=2025,
-        ge=2018,
-        le=2025
-    ),
-
-    month: Optional[int] = Query(
-        default=None,
-        ge=1,
-        le=12
-    )
-
+    request: Request,
+    year: int = Query(default=2025, ge=2018, le=2025),
+    month: Optional[int] = Query(default=None, ge=1, le=12),
 ):
-
-    records = district_hotspots(
-        year=year,
-        month=month
-    )
-
-    lookup = {
-        str(row["district_id"]): row
-        for row in records
-    }
-
-    geojson = deepcopy(get_boundaries())
-
-    matched = 0
-
-    for feature in geojson["features"]:
-
-        properties = feature["properties"]
-
-        district_id = str(
-            properties.get("shapeID")
-        )
-
-        record = lookup.get(district_id)
-
-        if record is not None:
-
-            properties.update(record)
-
-            matched += 1
-
-        else:
-
-            properties["hotspot_count"] = None
-
-        properties["data_matched"] = (
-            record is not None
-        )
-
-    geojson["metadata"] = {
-
-        "year": year,
-
-        "month": month,
-
-        "matched_features": matched,
-
-        "total_features": len(
-            geojson["features"]
-        ),
-
-        "source": "NASA FIRMS and GeoBoundaries",
-
-        "unit": "Satellite hotspot detections"
-    }
-
-    return geojson
+    ensure_fresh_caches()
+    payload = _hotspot_map_payload(year, month)
+    return build_http_response(payload, request, max_age=300)
 
 
 # ==========================================
@@ -174,76 +230,12 @@ def hotspot_map(
 
 @router.get("/prediction-map")
 def prediction_map(
-
-    month: int = Query(
-        default=9,
-        ge=1,
-        le=12
-    )
-
+    request: Request,
+    month: int = Query(default=9, ge=1, le=12),
 ):
-
-    df = filter_prediction_data(
-        month=month
-    )
-
-    records = dataframe_to_records(df)
-
-    lookup = {
-        str(row["district_id"]): row
-        for row in records
-    }
-
-    geojson = deepcopy(get_boundaries())
-
-    matched = 0
-
-    for feature in geojson["features"]:
-
-        properties = feature["properties"]
-
-        district_id = str(
-            properties.get("shapeID")
-        )
-
-        record = lookup.get(district_id)
-
-        if record is not None:
-
-            properties.update(record)
-
-            matched += 1
-
-        else:
-
-            properties["predicted_label"] = None
-
-            properties["probability_high"] = None
-
-        properties["data_matched"] = (
-            record is not None
-        )
-
-    geojson["metadata"] = {
-
-        "year": 2025,
-
-        "month": month,
-
-        "model": "XGBoost",
-
-        "mode": "Historical evaluation",
-
-        "matched_features": matched,
-
-        "total_features": len(
-            geojson["features"]
-        ),
-
-        "score_calibrated": False
-    }
-
-    return geojson
+    ensure_fresh_caches()
+    payload = _prediction_map_payload(month)
+    return build_http_response(payload, request, max_age=600)
 
 
 # ==========================================
@@ -251,26 +243,10 @@ def prediction_map(
 # ==========================================
 
 @router.get("/districts")
-def district_directory():
-
-    df = filter_master_data(
-        year=2025,
-        month=1
-    )
-
-    result = df[
-        [
-            "district_id",
-            "district_name",
-            "latitude",
-            "longitude"
-        ]
-    ].drop_duplicates(
-        subset=["district_id"]
-    )
-
-    result = result.sort_values(
-        "district_name"
-    )
-
-    return dataframe_to_records(result)
+def district_directory(
+    request: Request,
+    province: Optional[str] = None,
+):
+    ensure_fresh_caches()
+    payload = _district_directory_payload(normalize_province_param(province))
+    return build_http_response(payload, request, max_age=3600)

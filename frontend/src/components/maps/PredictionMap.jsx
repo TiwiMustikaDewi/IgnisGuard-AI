@@ -1,175 +1,124 @@
+import { memo, useCallback, useMemo } from 'react'
+import ChoroplethMap from './ChoroplethMap'
 import {
-  MapContainer,
-  GeoJSON,
-  ScaleControl,
-} from 'react-leaflet';
-
-import {
+  formatActivityLabel,
+  formatMonth,
   formatNumber,
   formatPercent,
-} from '../../utils/formatters';
+} from '../../utils/formatters'
 
 const COLORS = {
-  Low: '#22C55E',
-  Moderate: '#EAB308',
-  High: '#EF4444',
-  Unavailable: '#64748B',
-};
+  Low: '#16A34A',
+  Moderate: '#F59E0B',
+  High: '#DC2626',
+  Unavailable: '#94A3B8',
+}
 
-export default function PredictionMap({
+const LEGEND = [
+  { label: 'Rendah (0–1 hotspot)', color: COLORS.Low },
+  { label: 'Sedang (2–16 hotspot)', color: COLORS.Moderate },
+  { label: 'Tinggi (≥ 17 hotspot)', color: COLORS.High },
+  { label: 'Tidak Tersedia', color: COLORS.Unavailable },
+]
+
+const PredictionMap = memo(function PredictionMap({
   data,
   month,
+  provinceFilter,
+  activityFilter,
+  selectedDistrictId,
+  selectedDistrictMeta,
   onSelect,
+  isRefreshing = false,
 }) {
-  function polygonStyle(feature) {
-    return {
-      fillColor:
-        COLORS[feature.properties.predicted_label] ||
-        COLORS.Unavailable,
-      color: '#CBD5E1',
-      weight: 0.5,
-      opacity: 0.7,
-      fillOpacity: 0.8,
-    };
-  }
+  const getFeatureStyle = useCallback(
+    (feature) => {
+      const p = feature.properties || {}
+      const matchProvince =
+        !provinceFilter ||
+        (p.province_name || '').toLowerCase() === provinceFilter.toLowerCase()
+      const matchClass =
+        !activityFilter ||
+        activityFilter === 'All' ||
+        p.predicted_label === activityFilter
+      const visible = matchProvince && matchClass
 
-  function onEachFeature(feature, layer) {
-    const p = feature.properties;
+      return {
+        fillColor: COLORS[p.predicted_label] || COLORS.Unavailable,
+        color: '#64748B',
+        weight: 0.6,
+        opacity: visible ? 0.75 : 0.2,
+        fillOpacity: visible ? 0.85 : 0.14,
+      }
+    },
+    [provinceFilter, activityFilter],
+  )
 
-    const popup = document.createElement('div');
+  const getPopupFields = useCallback(
+    (p) => [
+      ['Provinsi', p.province_name || 'Tidak Tersedia'],
+      ['Prediksi aktivitas', formatActivityLabel(p.predicted_label)],
+      ['Kondisi aktual', formatActivityLabel(p.actual_label)],
+      ['Skor kelas Tinggi', formatPercent(p.probability_high)],
+      ['Hotspot aktual', formatNumber(p.actual_hotspot_count)],
+      [
+        'Basis fitur',
+        p.prediction_origin === 'held_out_test_2025'
+          ? 'Data Uji Terpisah 2025'
+          : p.prediction_origin || 'Evaluasi Historis 2025',
+      ],
+    ],
+    [],
+  )
 
-    const heading = document.createElement('strong');
-
-    heading.textContent =
-      p.district_name || p.shapeName;
-
-    popup.appendChild(heading);
-
-    const fields = [
-      ['Predicted activity', p.predicted_label],
-      ['Actual activity', p.actual_label],
-      ['High class score', formatPercent(p.probability_high)],
-      ['Actual hotspots', formatNumber(p.actual_hotspot_count)],
-      ['Prediction origin', p.prediction_origin],
-    ];
-
-    fields.forEach(([label, value]) => {
-      const paragraph = document.createElement('p');
-
-      paragraph.textContent =
-        `${label}: ${value ?? 'Unavailable'}`;
-
-      popup.appendChild(paragraph);
-    });
-
-    layer.bindPopup(popup);
-
-    layer.on({
-      mouseover: (event) => {
-        event.target.setStyle({
-          weight: 2,
-          color: '#FFFFFF',
-          fillOpacity: 0.95,
-        });
-      },
-
-      mouseout: (event) => {
-        event.target.setStyle(
-          polygonStyle(feature)
-        );
-      },
-
-      click: () => {
-        onSelect?.(p);
-      },
-    });
-  }
-
-  if (!data?.features?.length) {
-    return (
-      <div className="rounded-xl border border-border bg-surface p-8 text-center text-muted">
-        Prediction map unavailable.
-      </div>
-    );
-  }
+  const fireMarkers = useMemo(() => {
+    if (!data?.features?.length) return []
+    return data.features
+      .map((f) => f.properties || {})
+      .filter((p) => {
+        if (p.predicted_label !== 'High') return false
+        if (p.latitude == null || p.longitude == null) return false
+        if (
+          provinceFilter &&
+          (p.province_name || '').toLowerCase() !== provinceFilter.toLowerCase()
+        ) {
+          return false
+        }
+        return true
+      })
+      .sort((a, b) => (b.probability_high || 0) - (a.probability_high || 0))
+      .slice(0, 45)
+      .map((p) => ({
+        district_id: p.district_id,
+        district_name: p.district_name,
+        latitude: p.latitude,
+        longitude: p.longitude,
+        size: (p.probability_high || 0) >= 0.65 ? 24 : 18,
+        severe: true,
+        badgeText: `Prediksi Tinggi (${formatPercent(p.probability_high)})`,
+        props: p,
+      }))
+  }, [data, provinceFilter])
 
   return (
-    <div className="overflow-hidden rounded-xl border border-border bg-surface">
+    <ChoroplethMap
+      title="Peta Klasifikasi Prediksi Aktivitas Hotspot"
+      subtitle={`Evaluasi historis model XGBoost · ${formatMonth(month)} 2025`}
+      data={data}
+      dataKey={`pred-${month}`}
+      getFeatureStyle={getFeatureStyle}
+      getPopupFields={getPopupFields}
+      legend={LEGEND}
+      legendTitle="Kategori Prediksi Aktivitas Hotspot Bulanan"
+      footnote="Animasi titik api menyorot kabupaten/kota yang diprediksi beraktivitas Tinggi (≥17 titik panas). Evaluasi historis 2025, bukan peringatan darurat seketika."
+      emptyMessage="Peta prediksi tidak tersedia."
+      selectedDistrictId={selectedDistrictId}
+      selectedDistrictMeta={selectedDistrictMeta}
+      onSelect={onSelect}
+      isRefreshing={isRefreshing}
+      fireMarkers={fireMarkers}
+    />
+  )
+})
 
-      <div className="border-b border-border p-5">
-
-        <h2 className="text-lg font-semibold">
-          Predicted Hotspot Activity Map
-        </h2>
-
-        <p className="mt-1 text-xs text-muted">
-          XGBoost historical predictions · 2025
-        </p>
-
-      </div>
-
-      <div className="relative z-0 h-[520px]">
-
-        <MapContainer
-          center={[-2.5, 118]}
-          zoom={4}
-          minZoom={4}
-          scrollWheelZoom={true}
-          preferCanvas={true}
-          style={{
-            height: '100%',
-            width: '100%',
-            backgroundColor: '#0B1120',
-          }}
-        >
-
-          <GeoJSON
-            key={month}
-            data={data}
-            style={polygonStyle}
-            onEachFeature={onEachFeature}
-          />
-
-          <ScaleControl position="bottomleft" />
-
-        </MapContainer>
-
-      </div>
-
-      <div className="border-t border-border p-5">
-
-        <div className="flex flex-wrap gap-6">
-
-          {Object.entries(COLORS).map(
-            ([label, color]) => (
-              <div
-                key={label}
-                className="flex items-center gap-2"
-              >
-
-                <span
-                  className="h-3 w-3 rounded-sm"
-                  style={{ backgroundColor: color }}
-                />
-
-                <span className="text-xs text-muted">
-                  {label}
-                </span>
-
-              </div>
-            )
-          )}
-
-        </div>
-
-        <p className="mt-4 text-xs text-muted">
-          Predicted hotspot activity categories are
-          research-based classifications, not official
-          wildfire emergency warnings.
-        </p>
-
-      </div>
-
-    </div>
-  );
-}
+export default PredictionMap

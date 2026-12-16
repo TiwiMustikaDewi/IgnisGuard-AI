@@ -1,86 +1,125 @@
+from __future__ import annotations
 
-from fastapi import APIRouter, Query
+from functools import lru_cache
+from typing import Optional
+
+from fastapi import APIRouter, Query, Request
+import numpy as np
 
 from backend.services.data_service import (
+    CachedPayload,
+    build_http_response,
+    df_to_json_bytes,
+    encode_json_bytes,
+    ensure_fresh_caches,
     get_evaluation_summary,
     get_feature_importance,
-    get_roc_curve,
     get_pr_curve,
-    dataframe_to_records
+    get_roc_curve,
+    make_cached_payload,
+    register_cache,
 )
 
 
 router = APIRouter(
     prefix="/api/model",
-    tags=["Model Performance"]
+    tags=["Model Performance"],
 )
 
 
-@router.get("/summary")
-def model_summary():
+@register_cache
+@lru_cache(maxsize=16)
+def _summary_section_payload(section: Optional[str]) -> CachedPayload:
+    summary = get_evaluation_summary()
+    data = summary if section is None else summary[section]
+    return make_cached_payload(encode_json_bytes(data))
 
-    return get_evaluation_summary()
+
+@register_cache
+@lru_cache(maxsize=32)
+def _feature_importance_payload(limit: int) -> CachedPayload:
+    df = get_feature_importance().head(limit)
+    return make_cached_payload(df_to_json_bytes(df))
+
+
+@register_cache
+@lru_cache(maxsize=16)
+def _curve_payload(kind: str, max_points: Optional[int]) -> CachedPayload:
+    df = get_roc_curve() if kind == "roc" else get_pr_curve()
+    if max_points is not None and len(df) > max_points:
+        indices = np.unique(np.linspace(0, len(df) - 1, max_points, dtype=int))
+        df = df.iloc[indices]
+    return make_cached_payload(df_to_json_bytes(df))
+
+
+@router.get("/summary")
+def model_summary(request: Request):
+    ensure_fresh_caches()
+    return build_http_response(_summary_section_payload(None), request, max_age=86400)
 
 
 @router.get("/comparison")
-def model_comparison():
-
-    summary = get_evaluation_summary()
-
-    return summary["model_comparison"]
+def model_comparison(request: Request):
+    ensure_fresh_caches()
+    return build_http_response(
+        _summary_section_payload("model_comparison"),
+        request,
+        max_age=86400,
+    )
 
 
 @router.get("/confusion-matrix")
-def confusion_matrix():
-
-    summary = get_evaluation_summary()
-
-    return summary["confusion_matrix"]
+def confusion_matrix(request: Request):
+    ensure_fresh_caches()
+    return build_http_response(
+        _summary_section_payload("confusion_matrix"),
+        request,
+        max_age=86400,
+    )
 
 
 @router.get("/classification-report")
-def classification_report():
-
-    summary = get_evaluation_summary()
-
-    return summary["classification_report"]
+def classification_report(request: Request):
+    ensure_fresh_caches()
+    return build_http_response(
+        _summary_section_payload("classification_report"),
+        request,
+        max_age=86400,
+    )
 
 
 @router.get("/monthly-performance")
-def monthly_performance():
-
-    summary = get_evaluation_summary()
-
-    return summary["monthly_performance"]
+def monthly_performance(request: Request):
+    ensure_fresh_caches()
+    return build_http_response(
+        _summary_section_payload("monthly_performance"),
+        request,
+        max_age=86400,
+    )
 
 
 @router.get("/feature-importance")
 def feature_importance(
-    limit: int = Query(
-        default=15,
-        ge=1,
-        le=79
-    )
+    request: Request,
+    limit: int = Query(default=15, ge=1, le=79),
 ):
-
-    df = get_feature_importance()
-
-    return dataframe_to_records(
-        df.head(limit)
-    )
+    ensure_fresh_caches()
+    return build_http_response(_feature_importance_payload(limit), request, max_age=86400)
 
 
 @router.get("/roc-curve")
-def roc_curve():
-
-    return dataframe_to_records(
-        get_roc_curve()
-    )
+def roc_curve(
+    request: Request,
+    max_points: Optional[int] = Query(default=None, ge=50, le=6500),
+):
+    ensure_fresh_caches()
+    return build_http_response(_curve_payload("roc", max_points), request, max_age=86400)
 
 
 @router.get("/pr-curve")
-def precision_recall_curve():
-
-    return dataframe_to_records(
-        get_pr_curve()
-    )
+def precision_recall_curve(
+    request: Request,
+    max_points: Optional[int] = Query(default=None, ge=50, le=6500),
+):
+    ensure_fresh_caches()
+    return build_http_response(_curve_payload("pr", max_points), request, max_age=86400)

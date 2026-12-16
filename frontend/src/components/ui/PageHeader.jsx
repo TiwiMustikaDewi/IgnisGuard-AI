@@ -1,33 +1,41 @@
+import HighlighterWipe from './HighlighterWipe'
 
 export default function PageHeader({
-  eyebrow,
   title,
+  highlightText,
   description,
+  tabs,
   children,
 }) {
   return (
-    <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
-      <div>
-        {eyebrow && (
-          <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-primary">
-            {eyebrow}
-          </p>
-        )}
+    <section className="relative rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-6">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="min-w-0">
+          <h1 className="text-xl font-extrabold tracking-tight text-[#0F172A] sm:text-2xl md:text-[26px] md:leading-snug">
+            {highlightText ? (
+              <>
+                {title}{' '}
+                <HighlighterWipe tone="amber">{highlightText}</HighlighterWipe>
+              </>
+            ) : (
+              title
+            )}
+          </h1>
+          {description && (
+            <p className="mt-1.5 max-w-4xl text-xs leading-relaxed text-[#475569] sm:text-sm">
+              {description}
+            </p>
+          )}
+        </div>
 
-        <h1 className="text-2xl font-bold tracking-tight md:text-3xl">
-          {title}
-        </h1>
-
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
-          {description}
-        </p>
+        {tabs && <div className="shrink-0">{tabs}</div>}
       </div>
 
       {children && (
-        <div className="flex items-center gap-3">
+        <div className="mt-4 border-t border-slate-100 pt-4">
           {children}
         </div>
       )}
-    </div>
+    </section>
   )
 }

@@ -1,94 +1,132 @@
+import { memo, useMemo } from 'react'
 import {
-  AreaChart,
-  Area,
+  BarChart,
+  Bar,
   XAxis,
   YAxis,
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
-} from 'recharts';
+  Cell,
+  ReferenceLine,
+} from 'recharts'
 
-export default function YearlyHotspotChart({ data = [] }) {
+const YearlyHotspotChart = memo(function YearlyHotspotChart({
+  data = [],
+  selectedYear,
+  onSelectYear,
+  bare = false,
+}) {
+  const peak = useMemo(() => {
+    if (!data.length) return null
+    return [...data].sort((a, b) => (b.hotspot_count || 0) - (a.hotspot_count || 0))[0]
+  }, [data])
+
+  const meanVal = useMemo(() => {
+    if (!data.length) return null
+    const sum = data.reduce((acc, item) => acc + (item.hotspot_count || 0), 0)
+    return Math.round(sum / data.length)
+  }, [data])
+
   return (
-    <div className="rounded-xl border border-border bg-surface p-5">
-      <h2 className="text-lg font-semibold">
-        Historical Hotspot Trend
-      </h2>
+    <div className={bare ? 'min-w-0' : 'card-3d-ceramic min-w-0 p-5'}>
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h2 className="text-base font-bold text-[#0F172A] sm:text-lg">
+            Hotspot Tertinggi Tiap Tahun (2018–2025)
+          </h2>
+          <p className="mt-0.5 text-xs text-[#475569]">
+            Klik batang tahun untuk berpindah periode · Merah menandai tahun lonjakan terparah
+          </p>
+        </div>
+        {peak && (
+          <span className="rounded-full border border-[#FECACA] bg-[#FEF2F2] px-3 py-1 text-[11px] font-bold text-[#B91C1C]">
+            Terburuk: {peak.year} ({Number(peak.hotspot_count).toLocaleString('id-ID')})
+          </span>
+        )}
+      </div>
 
-      <p className="mt-1 text-xs text-muted">
-        NASA FIRMS satellite detections, 2018–2025
-      </p>
-
-      <div className="mt-6 h-[300px]">
+      <div className="mt-4 h-[290px]">
         <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={data}>
-            <defs>
-              <linearGradient
-                id="hotspotGradient"
-                x1="0"
-                y1="0"
-                x2="0"
-                y2="1"
-              >
-                <stop
-                  offset="5%"
-                  stopColor="#F97316"
-                  stopOpacity={0.4}
-                />
-
-                <stop
-                  offset="95%"
-                  stopColor="#F97316"
-                  stopOpacity={0}
-                />
-              </linearGradient>
-            </defs>
-
-            <CartesianGrid
-              stroke="#334155"
-              strokeDasharray="3 3"
-              vertical={false}
-            />
-
-            <XAxis
-              dataKey="year"
-              stroke="#94A3B8"
-              fontSize={12}
-            />
-
+          <BarChart data={data}>
+            <CartesianGrid stroke="#E2E8F0" strokeDasharray="3 3" vertical={false} />
+            <XAxis dataKey="year" stroke="#475569" fontSize={12} />
             <YAxis
-              stroke="#94A3B8"
+              stroke="#475569"
               fontSize={12}
-              tickFormatter={(value) => `${value / 1000}k`}
+              tickFormatter={(value) =>
+                value >= 1000 ? `${Math.round(value / 1000)} rb` : String(value)
+              }
             />
-
+            {meanVal != null && (
+              <ReferenceLine
+                y={meanVal}
+                stroke="#64748B"
+                strokeDasharray="4 4"
+                label={{
+                  value: `Rata-rata ${(meanVal / 1000).toFixed(0)} rb`,
+                  position: 'insideTopRight',
+                  fill: '#475569',
+                  fontSize: 10,
+                }}
+              />
+            )}
             <Tooltip
               contentStyle={{
-                backgroundColor: '#172033',
-                border: '1px solid #334155',
-                borderRadius: '8px',
-                color: '#FFFFFF',
+                backgroundColor: '#FFFFFF',
+                border: '1px solid #E2E8F0',
+                borderRadius: '14px',
+                color: '#0F172A',
+                boxShadow: '0 10px 24px rgba(15,23,42,0.1)',
               }}
               formatter={(value) => [
-                Number(value).toLocaleString(),
-                'Hotspot detections',
+                Number(value).toLocaleString('id-ID'),
+                'Deteksi titik panas',
               ]}
             />
-
-            <Area
-              type="monotone"
+            <Bar
               dataKey="hotspot_count"
-              stroke="#F97316"
-              strokeWidth={3}
-              fill="url(#hotspotGradient)"
-            />
-          </AreaChart>
+              radius={[8, 8, 0, 0]}
+              isAnimationActive={false}
+              className={onSelectYear ? 'cursor-pointer' : ''}
+              onClick={(entry) => {
+                if (onSelectYear && entry?.year) {
+                  onSelectYear(Number(entry.year))
+                }
+              }}
+            >
+              {data.map((item) => {
+                const isWorst = peak && item.year === peak.year
+                const isSelected = Number(selectedYear) === Number(item.year)
+                const isSevereElNino = item.year === 2023 || item.year === 2019
+                let fill = '#0284C7'
+                if (isWorst) fill = '#DC2626'
+                else if (isSevereElNino) fill = '#EA580C'
+                else if (isSelected) fill = '#F59E0B'
+                return (
+                  <Cell
+                    key={item.year}
+                    fill={fill}
+                    stroke={isSelected ? '#0F172A' : 'none'}
+                    strokeWidth={isSelected ? 2 : 0}
+                  />
+                )
+              })}
+            </Bar>
+          </BarChart>
         </ResponsiveContainer>
       </div>
 
-      <p className="mt-3 text-xs text-muted">
-        Note: 2018 contains April–December observations only.
-      </p>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#475569]">
+        <span>
+          <strong className="text-[#DC2626]">Merah:</strong> Tahun terburuk ·{' '}
+          <strong className="text-[#EA580C]">Oranye:</strong> Lonjakan kemarau El Niño ·{' '}
+          <strong className="text-[#0284C7]">Biru:</strong> Tahun relatif lebih landai
+        </span>
+        <span>Catatan: Data 2018 mencakup Apr–Des.</span>
+      </div>
     </div>
-  );
-}
+  )
+})
+
+export default YearlyHotspotChart
